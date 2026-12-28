@@ -40,6 +40,31 @@ func TestDefaultTikTokHasLogin(t *testing.T) {
 	}
 }
 
+func TestDefaultPandaLiveHasLogin(t *testing.T) {
+	l := LoginFlowFor("pandalive")
+	if l == nil {
+		t.Fatal("pandalive must offer login before a cloud refresh")
+	}
+	if l.SessionCookie != "sessKey" || !l.SignedInStreams || l.Required {
+		t.Fatalf("unexpected pandalive login descriptor: %+v", l)
+	}
+	for _, host := range []string{"pandalive.co.kr", "www.pandalive.co.kr", "api.pandalive.co.kr"} {
+		if !l.AllowsHost(host) {
+			t.Errorf("login must allow %s", host)
+		}
+	}
+	for _, host := range []string{"vodlabs.io", "pandalive.co.kr.evil.test", "evilpandalive.co.kr"} {
+		if l.AllowsHost(host) {
+			t.Errorf("login must not allow %s", host)
+		}
+	}
+	// A server-provided platform list must preserve local login support.
+	got := withEmbeddedDefaults([]Platform{{Name: "pandalive"}})
+	if got[0].Login != l {
+		t.Fatal("cloud platform metadata replaced the embedded login")
+	}
+}
+
 // TestDefaultTwitchHasLogin guards the descriptor that lets the Accounts tab
 // sign in to Twitch, which is what makes a subscriber-only broadcast recordable.
 func TestDefaultTwitchHasLogin(t *testing.T) {

@@ -13,7 +13,14 @@
 	{
 		"name": "pandalive",
 		"display_name": "PandaLive",
-		"channel_url": "https://www.pandalive.co.kr/live/play/{username}"
+		"channel_url": "https://www.pandalive.co.kr/live/play/{username}",
+		"login": {
+			"url": "https://www.pandalive.co.kr/",
+			"refresh_url": "https://www.pandalive.co.kr/",
+			"cookie_domains": ["pandalive.co.kr"],
+			"session_cookie": "sessKey",
+			"signed_in_streams": true
+		}
 	},
 	{
 		"name": "bigo",

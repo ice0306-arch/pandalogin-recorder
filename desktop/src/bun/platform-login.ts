@@ -18,6 +18,7 @@ import { lendGoogleSignIn, returnGoogleSignIn } from "./google-sign-in";
 import { enableLoginPopups } from "./login-popups";
 import { createPartitionedWindow } from "./partitioned-window";
 import { refusedByProxy } from "./proxy-gate";
+import { checkPandaLiveLogin } from "./pandalive-login";
 
 // DaemonCookie is the cookie shape the daemon's platformlogin.set endpoint
 // expects (snake_case, matching internal/platformauth.Cookie's JSON tags).
@@ -454,7 +455,10 @@ export async function runPlatformLogin(
   interactiveLogins.add(platform);
   return await new Promise<boolean>((resolve) => {
     let settled = false;
-    const frame = { x: 0, y: 0, width: LOGIN_WINDOW.width, height: LOGIN_WINDOW.height };
+    // PandaLive's sign-in is a modal on a desktop page with a 1300px minimum
+    // width; the usual narrow login window hides its sign-in button.
+    const size = platform === "pandalive" ? { width: 1360, height: 850 } : LOGIN_WINDOW;
+    const frame = { x: 0, y: 0, ...size };
 
     // Dedicated partition so the login's own web data is isolated and sign-out
     // can wipe exactly it. sandbox: true — untrusted remote content, no RPC.
@@ -537,6 +541,12 @@ export async function runPlatformLogin(
             capturePending = false;
             return;
           }
+          if (platform === "pandalive" && (await checkPandaLiveLogin(fresh)) !== true) {
+            capturePending = false;
+            return;
+          }
+          // The login check may have outlived the window.
+          if (settled) return;
           try {
             // PRIVACY: cookies go ONLY to the local daemon over local NATS.
             const kept = await session.request<StoredLogin | undefined>(
@@ -694,7 +704,13 @@ export async function refreshPlatformLogin(
           console.warn(`login refresh (${platform}): the login window's cookies read empty`);
           return "failed";
         }
-        const cookies = captureCookies(login, held);
+        let cookies = captureCookies(login, held);
+        if (platform === "pandalive" && cookies) {
+          const signedIn = await checkPandaLiveLogin(cookies);
+          if (signedIn === null) return "failed";
+          if (!signedIn) cookies = null;
+          if (!(await daemonHasLogin(session, platform))) return "skipped";
+        }
         try {
           if (cookies && cookies.length > 0) {
             // PRIVACY: cookies go ONLY to the local daemon over local NATS.

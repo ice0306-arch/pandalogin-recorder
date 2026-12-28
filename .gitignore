@@ -42,6 +42,9 @@ go.work.sum
 *.swp
 .DS_Store
 
+# User-local runtime downloaded by the personal launch script.
+.personal-tools/
+
 # Logs
 *.log
 logs/

@@ -458,3 +458,15 @@ func TestAsksSignedInForBetterStreams(t *testing.T) {
 		t.Error("re-signed signed in with no login")
 	}
 }
+
+func TestPandaLiveSignedInChecksAndResigns(t *testing.T) {
+	c := newSweepTestClient(t, 0, &platformauth.Session{
+		Platform: "pandalive", Cookies: []platformauth.Cookie{{Name: "sessKey", Value: "test", Domain: "pandalive.co.kr"}},
+	})
+	if !c.asksSignedIn("pandalive") || !c.signsIn("pandalive", kindStream) {
+		t.Fatal("PandaLive checks and re-signs must use the stored login")
+	}
+	if newSweepTestClient(t, 0, nil).asksSignedIn("pandalive") {
+		t.Fatal("PandaLive without a login must still use signed-out checks")
+	}
+}

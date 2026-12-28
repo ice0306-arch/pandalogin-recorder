@@ -376,6 +376,42 @@ describe("runPlatformLogin", () => {
       }),
     ]);
   });
+
+  test("PandaLive waits for a real login even when a guest has sessKey", async () => {
+    const sets: unknown[] = [];
+    const session = {
+      request: async (subject: string, payload?: unknown) => {
+        if (subject === Subjects.platforms) return [{ name: "pandalive", login: {
+          url: "https://www.pandalive.co.kr/",
+          cookie_domains: ["pandalive.co.kr"], session_cookie: "sessKey",
+        } }];
+        if (subject === Subjects.platformLoginList) return [];
+        if (subject === Subjects.platformLoginSet) { sets.push(payload); return {}; }
+        throw new Error(`unexpected request ${subject}`);
+      },
+    } as unknown as DaemonSession;
+    let signedIn = false;
+    const request = spyOn(globalThis, "fetch").mockImplementation(async () => new Response(
+      JSON.stringify({ result: true, loginInfo: { userInfo: { isLogin: signedIn } } }),
+    ));
+    try {
+      const done = runPlatformLogin(session, "pandalive");
+      await advance(0);
+      jars.set("persist:pandalive", [{ name: "sessKey", value: "guest", domain: ".pandalive.co.kr", path: "/" }]);
+      await advance(2000);
+      await advance(3000);
+      expect(sets).toEqual([]);
+      expect(windows[0].closed).toBe(false);
+      signedIn = true;
+      jars.set("persist:pandalive", [{ name: "sessKey", value: "signed-in", domain: ".pandalive.co.kr", path: "/" }]);
+      await advance(2000);
+      await advance(3000);
+      expect(await done).toBe(true);
+      expect(sets).toEqual([expect.objectContaining({ platform: "pandalive", sign_in: true })]);
+    } finally {
+      request.mockRestore();
+    }
+  });
 });
 
 // The app closes a login's hidden webview when nothing uses it, so signing out
