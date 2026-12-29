@@ -445,11 +445,16 @@ func (c *Client) InitStatus(ctx context.Context) error {
 		return fmt.Errorf("failed to fetch initial status: %w", err)
 	}
 
-	log.Info("Fetched all subscribed streamers", "count", len(strs))
-	c.logStreamers(strs)
-
+	var accepted streamer.List
 	for _, str := range strs {
-		c.handleStatusUpdate(ctx, str)
+		if c.acceptsCloudStatus(str.StreamerRef) {
+			accepted = append(accepted, str)
+		}
+	}
+	log.Info("Fetched registered streamers", "count", len(accepted), "ignored", len(strs)-len(accepted))
+	c.logStreamers(accepted)
+	for _, str := range accepted {
+		c.handleCloudStatusUpdate(ctx, str)
 	}
 
 	return nil

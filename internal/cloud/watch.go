@@ -81,7 +81,7 @@ func (c *Client) consumeMessages(
 			"prev_status", str.PrevStatus,
 			"status", str.Status)
 
-		c.handleStatusUpdate(ctx, str)
+		c.handleCloudStatusUpdate(ctx, str)
 
 		if err := msg.Ack(); err != nil {
 			log.Debug("Failed to acknowledge message", "error", err)

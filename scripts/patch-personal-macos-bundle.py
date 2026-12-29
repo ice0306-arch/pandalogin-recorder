@@ -15,6 +15,8 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
+revision = 3
+display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"
 version = json.loads(version_path.read_text())
@@ -62,18 +64,18 @@ replace_once("const cookies = captureCookies(login, held);", """let cookies = ca
         if (!signedIn) cookies = null;
         if (!(await daemonHasLogin(session, platform))) return "skipped";
       }""")
-bundle = bundle.replace("VodLabs Recorder", "PandaLogin Recorder v2")
+bundle = bundle.replace("VodLabs Recorder", display_name)
 bundle_path.write_text(bundle)
 
-version.update(channel="dev", name="PandaLoginRecorder", displayName="PandaLogin Recorder v2",
-               identifier="local.pandalogin.recorder", baseUrl="", personalRevision=2)
+version.update(channel="dev", name="PandaLoginRecorder", displayName=display_name,
+               identifier="local.pandalogin.recorder", baseUrl="", personalRevision=revision)
 version_path.write_text(json.dumps(version))
 plist_path = app / "Contents/Info.plist"
 with plist_path.open("rb") as f:
     info = plistlib.load(f)
 info.update(CFBundleExecutable="PandaLoginLauncher", CFBundleIdentifier="local.pandalogin.recorder",
-            CFBundleName="PandaLogin Recorder", CFBundleDisplayName="PandaLogin Recorder v2",
-            CFBundleVersion="44.2", LSMinimumSystemVersion="14.0")
+            CFBundleName="PandaLogin Recorder", CFBundleDisplayName=display_name,
+            CFBundleVersion=f"44.{revision}", LSMinimumSystemVersion="14.0")
 # A generic macOS application icon distinguishes this personal build from the
 # official app. No official branding is used as its install icon.
 info.pop("CFBundleIconFile", None)
