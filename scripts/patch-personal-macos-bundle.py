@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Apply the reviewed source changes to the pinned upstream macOS bundle.
+
+Usage: patch-personal-macos-bundle.py APP_PATH BUN_BINARY
+Native WebKit/Bun libraries are reused from official v0.0.44 without changes.
+This script refuses other versions or an unexpected compiled login module.
+Sign the resulting bundle again after copying the backend and native launcher.
+"""
+import json
+import pathlib
+import plistlib
+import subprocess
+import sys
+
+app = pathlib.Path(sys.argv[1]).resolve()
+bun = sys.argv[2]
+root = pathlib.Path(__file__).resolve().parent.parent
+resources = app / "Contents/Resources"
+version_path = resources / "version.json"
+version = json.loads(version_path.read_text())
+assert version["version"] == "0.0.44", "only upstream v0.0.44 is supported"
+bundle_path = resources / "app/bun/index.js"
+bundle = bundle_path.read_text()
+
+def replace_once(old, new):
+    global bundle
+    assert bundle.count(old) == 1, f"unexpected bundle shape: {old[:80]}"
+    bundle = bundle.replace(old, new)
+
+# Transpile the actual helper source, binding to the existing bundle's proxy
+# singleton rather than bundling a second independent proxy gate.
+helper = (root / "desktop/src/bun/pandalive-login.ts").read_text()
+helper = helper.replace('import { proxiedFetch } from "./proxy-gate";', "")
+helper = helper.replace("export async function", "async function")
+compiled = subprocess.run([
+    bun, "-e", "let s=await Bun.stdin.text();console.log(new Bun.Transpiler({loader:'ts',target:'bun'}).transformSync(s));"
+], input=helper, text=True, capture_output=True, check=True).stdout
+replace_once("var LOGIN_WINDOW2 = { width: 480, height: 760 };", compiled + "\nvar LOGIN_WINDOW2 = { width: 480, height: 760 };")
+replace_once(
+    "const frame = { x: 0, y: 0, width: LOGIN_WINDOW2.width, height: LOGIN_WINDOW2.height };",
+    'const size = platform === "pandalive" ? {width:1360,height:850} : LOGIN_WINDOW2;\n    const frame = {x:0,y:0,...size};',
+)
+old = """          if (!fresh) {
+            capturePending = false;
+            return;
+          }
+          try {"""
+replace_once(old, """          if (!fresh) {
+            capturePending = false;
+            return;
+          }
+          if (platform === "pandalive" && (await checkPandaLiveLogin(fresh)) !== true) {
+            capturePending = false;
+            return;
+          }
+          if (settled) return;
+          try {""")
+replace_once("const cookies = captureCookies(login, held);", """let cookies = captureCookies(login, held);
+      if (platform === "pandalive" && cookies) {
+        const signedIn = await checkPandaLiveLogin(cookies);
+        if (signedIn === null) return "failed";
+        if (!signedIn) cookies = null;
+        if (!(await daemonHasLogin(session, platform))) return "skipped";
+      }""")
+bundle = bundle.replace("VodLabs Recorder", "PandaLogin Recorder")
+bundle_path.write_text(bundle)
+
+version.update(channel="dev", name="PandaLoginRecorder", displayName="PandaLogin Recorder",
+               identifier="local.pandalogin.recorder", baseUrl="")
+version_path.write_text(json.dumps(version))
+plist_path = app / "Contents/Info.plist"
+with plist_path.open("rb") as f:
+    info = plistlib.load(f)
+info.update(CFBundleExecutable="PandaLoginLauncher", CFBundleIdentifier="local.pandalogin.recorder",
+            CFBundleName="PandaLogin Recorder", CFBundleDisplayName="PandaLogin Recorder",
+            LSMinimumSystemVersion="14.0")
+# A generic macOS application icon distinguishes this personal build from the
+# official app. No official branding is used as its install icon.
+info.pop("CFBundleIconFile", None)
+with plist_path.open("wb") as f:
+    plistlib.dump(info, f)
+(resources / "AppIcon.icns").unlink(missing_ok=True)
+html_path = resources / "app/views/mainview/index.html"
+html_path.write_text(html_path.read_text().replace("VodLabs Recorder", "PandaLogin Recorder"))
+for name in ["PANDA-LOGIN-README.ko.md", "PANDA-LOGIN-VALIDATION.md"]:
+    (resources / "app" / name).write_bytes((root / name).read_bytes())
+print("Applied verified PandaLive login changes to", app)

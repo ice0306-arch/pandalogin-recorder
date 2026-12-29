@@ -22,3 +22,11 @@ Not completed:
 The public PandaLive site and an unauthenticated `login_info` response were inspected to establish that guests receive `sessKey` and `result: true` while `loginInfo.userInfo.isLogin` is false. No password or user cookie was supplied. The new automated tests use local fixtures.
 
 The download is a personal development launch package with source and prebuilt backend binaries, not a tested macOS installer. It builds the GUI on the user's Mac.
+
+## DMG packaging follow-up
+
+A real UDIF DMG was subsequently produced using the official v0.0.44 Apple Silicon application as the native runtime shell. The desktop login module at v0.0.44 matches the source base. The new helper is transpiled from the edited TypeScript source and the equivalent guarded modifications are applied to the compiled login module; unexpected patterns fail packaging. The Go backend and a native Go application launcher are bundled. Application identity is changed to PandaLogin Recorder / local.pandalogin.recorder, the official install icon is removed, and official automatic updates are disabled. No terminal or runtime download is needed by the installed app.
+
+The app is re-signed ad-hoc with apple-codesign 0.29.0, not Developer ID signed or notarized. CodeDirectory page hashes were checked for all 11 Mach-O binaries, including the launcher's Info.plist and resource manifest special slots. All sealed resource hashes matched. The compiled JavaScript bundle parsed successfully with Bun. The disk image is created with an HFS+ filesystem and UDIF compression; a decode/encode round trip is checked byte for byte and embedded app files are compared after extraction. These are static integrity checks, not macOS runtime or Gatekeeper validation.
+
+The previous whole-project GUI build limitation remains: native GUI compilation from source could not be completed in this Linux environment. Reusing the pinned official native binaries avoids that build step. Real macOS installation/launch, login and recording still require testing on a Mac.
