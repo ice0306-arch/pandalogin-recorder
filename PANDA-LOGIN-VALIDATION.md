@@ -33,7 +33,7 @@ The previous whole-project GUI build limitation remains: native GUI compilation 
 
 ## v2 authenticated playback route
 
-The user confirmed that general broadcasts record and the PandaLive account is Active, while an authenticated broadcast remains restricted. That establishes that basic recording works, but does not prove whether the account has the required viewing rights or where authentication was lost.
+In v1, general broadcasts could record and the PandaLive account could be Active while an authenticated broadcast remained restricted. That establishes that basic recording works, but does not prove whether the account has the required viewing rights or where authentication was lost.
 
 For v2, signed-in PandaLive status checks and URL re-signs resolve directly through its first-party `member/bj` and `live/play` API using the locally stored session. They no longer depend on the cloud adapter setting `auth_platform`. Unsigned checks and other platforms keep the existing route. The recording headers contain no account cookie. Requests use the existing HTTP/proxy transport, refuse redirects and never log response bodies or credentials. Platform denials remain denied, with a sanitized `pandalive_reason` code for diagnosis.
 
@@ -41,7 +41,7 @@ New fixture-based tests cover the direct authenticated playback path, cookie iso
 
 ## v3 registration membership
 
-The user clarified that unregistered SOOP broadcasters appear in Streamers, not merely in the recording archive. Code review found that the personal profile shares the upstream cloud identity store with the official app, while cached initial states and pushed notifications were accepted without a local subscription membership check. The user's actual settings files and logs have not been inspected, so identity sharing is a possible source of the observed rows rather than a confirmed account-level diagnosis.
+Unregistered SOOP broadcasters could appear in Streamers, not merely in the recording archive. Code review found that the personal profile shares the upstream cloud identity store with the official app, while cached initial states and pushed notifications were accepted without a local subscription membership check. Actual installation settings files and logs have not been inspected, so identity sharing is a possible source of the observed rows rather than a confirmed account-level diagnosis.
 
 v3 filters subscription responses against the actual requested identities (including legacy URL-to-key mappings), filters initial state to the accepted subscription set, and ignores pushed notifications for unregistered/removed broadcasters. Updates required to finish an already active recording remain allowed. No identity, credentials, registration file, or recording is deleted or migrated; the cloud identity format remains unchanged. The official app and personal app should not run simultaneously against that shared identity. Existing personal PandaLive logins and configured broadcasters remain in the same folders.
 

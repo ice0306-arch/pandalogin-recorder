@@ -1,138 +1,66 @@
-<p align="center">
-  <img src="desktop/icon.png" alt="VodLabs Recorder" width="128" height="128">
-</p>
+# PandaLogin Recorder
 
-<h1 align="center">VodLabs Recorder: free live stream recorder</h1>
+Apple Silicon 맥에서 사용하는 **비상업적 개인용 방송 녹화 수정판**입니다. [VodLabs Recorder](https://github.com/vodlabs-io/recorder)를 기반으로 팬더티비 로그인과 인증된 방송 조회를 추가하고, 등록하지 않은 방송자가 목록에 섞일 수 있는 경로를 수정했습니다.
 
-<p align="center">
-  Automatically record TikTok, Twitch, YouTube, Kick and 50+ more live platforms
-  to your own disk. Desktop app for macOS, Windows and Linux, a CLI, and Docker.
-</p>
+**이 프로젝트는 VodLabs의 공식 제품이 아닙니다.** 원본 코드와 커밋 이력을 보존하며, [PolyForm Noncommercial 1.0.0](LICENSE)을 따릅니다. 상업적 이용 조건은 [원본 라이선스 안내](LICENSING.md)를 확인하세요.
 
-<p align="center">
-  <a href="https://github.com/vodlabs-io/recorder/releases/latest"><img src="https://img.shields.io/github/v/release/vodlabs-io/recorder?label=release" alt="Latest release"></a>
-  <a href="https://github.com/vodlabs-io/recorder/releases"><img src="https://img.shields.io/github/downloads/vodlabs-io/recorder/total" alt="Downloads"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial 1.0.0"></a>
-  <a href="https://vodlabs.io"><img src="https://img.shields.io/badge/website-vodlabs.io-informational" alt="Website: vodlabs.io"></a>
-</p>
+## 다운로드와 설치
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/images/dashboard-light.gif">
-  <img src="docs/images/dashboard-dark.gif" alt="The VodLabs Recorder dashboard: a Twitch streamer goes live and their recording starts on its own, beside two recordings already running">
-</picture>
+[**최신 개인 수정판 DMG 다운로드**](https://github.com/ice0306-arch/pandalogin-recorder/releases/latest/download/PandaLogin-Recorder-Mac-arm64-v3.dmg)
 
-Add the streamers you follow, and VodLabs Recorder records each broadcast the
-moment it goes live, straight from the platform to your disk. It is free, and
-its source code is public here, under the PolyForm Noncommercial license.
+- **지원 환경:** macOS 14 이상, Apple Silicon(M1/M2/M3/M4 등).
+- 녹화를 마친 뒤 기존 앱을 메뉴의 **Quit**로 완전히 종료합니다. 창 닫기만으로는 종료되지 않습니다.
+- DMG를 열고 `PandaLogin Recorder.app`을 Applications로 옮깁니다. 기존 수정판은 교체할 수 있습니다.
+- 실행 후 앱 메뉴에 **v3**가 표시되는지 확인합니다. 최초 로그인은 Accounts → PandaLive에서 진행합니다.
 
-## Features
+개인 빌드는 Apple Developer ID 서명·공증을 받지 않았습니다. 첫 실행이 차단되면 macOS의 개인정보 보호 및 보안 설정에서 실행 허용 항목을 확인하세요.
 
-- **Records on its own.** Follow any number of channels; every broadcast is
-  recorded from the moment it starts until it ends, then saved as one MP4.
-- **56 platforms.** TikTok, Twitch, YouTube, Kick, SOOP, Bigo, Douyin,
-  Instagram and more, plus about 55 partner sites. See the list below.
-- **Streams that need an account.** Sign in inside the app to record
-  age-restricted, subscriber-only and members-only streams on 17 platforms. Your
-  login stays encrypted on your machine.
-- **A searchable archive.** Search by streamer, filter by platform or date,
-  preview, play, merge parts and delete in bulk.
-  [More about the VOD archive](https://vodlabs.io/features/vod-archive/).
-- **Picks up after a crash.** If the app restarts mid-stream, recording carries
-  on in the same VOD when it's back within 15 minutes.
-- **Desktop, command line or Docker.** The desktop app, the `vod`
-  [command-line tool](https://vodlabs.io/features/command-line/) for scripts and
-  AI agents, or a Docker image with a web interface for a server or NAS.
+앱에는 수정된 녹화 엔진과 실행에 필요한 런타임이 포함됩니다. 터미널이나 Go/Bun 설치는 필요하지 않습니다. 방송 조회에는 인터넷이 필요합니다.
 
-## Platforms
+## 주요 변경
 
-Use it as a [TikTok Live recorder](https://vodlabs.io/platforms/tiktok/), a
-[Twitch stream recorder](https://vodlabs.io/platforms/twitch/), a
-[YouTube live recorder](https://vodlabs.io/platforms/youtube/) or a
-[Kick stream recorder](https://vodlabs.io/platforms/kick/), or for any of these:
-
-[17LIVE](https://vodlabs.io/platforms/17live/), [Bigo](https://vodlabs.io/platforms/bigo/), [Bilibili](https://vodlabs.io/platforms/bilibili/), [BuzzCast](https://vodlabs.io/platforms/buzzcast/), [CHZZK](https://vodlabs.io/platforms/chzzk/), [Douyin](https://vodlabs.io/platforms/douyin/), [Douyu](https://vodlabs.io/platforms/douyu/), [FC2 Live](https://vodlabs.io/platforms/fc2live/), [Huya](https://vodlabs.io/platforms/huya/), [Instagram](https://vodlabs.io/platforms/instagram/), [Kwai](https://vodlabs.io/platforms/kwai/), [LiveMe](https://vodlabs.io/platforms/liveme/), [MICO](https://vodlabs.io/platforms/mico/), [Mixch](https://vodlabs.io/platforms/mixch/), [Niconico](https://vodlabs.io/platforms/niconico/), [Nimo TV](https://vodlabs.io/platforms/nimotv/), [PandaLive](https://vodlabs.io/platforms/pandalive/), [Peeks](https://vodlabs.io/platforms/peeks/), [PopkonTV](https://vodlabs.io/platforms/popkontv/), [RPLAY](https://vodlabs.io/platforms/rplay/), [Rumble](https://vodlabs.io/platforms/rumble/), [RUTUBE](https://vodlabs.io/platforms/rutube/), [SOOP](https://vodlabs.io/platforms/soop/), [Superlive](https://vodlabs.io/platforms/superlive/), [Tango](https://vodlabs.io/platforms/tango/), [TiLive](https://vodlabs.io/platforms/tilive/), [TwitCasting](https://vodlabs.io/platforms/twitcasting/), [VK Video Live](https://vodlabs.io/platforms/vklive/), [X](https://vodlabs.io/platforms/x/), Xiaohongshu and [YouNow](https://vodlabs.io/platforms/younow/).
-
-It also records 21 cam sites. [The platform list](docs/platforms.md) has all
-56, which ones support signing in, and the partner sites each one covers.
-
-## Download
-
-| Platform | Download |
+| 버전 | 변경 내용 |
 | --- | --- |
-| macOS, Apple Silicon | [VodLabs-Recorder-macOS-arm64.dmg](https://github.com/vodlabs-io/recorder/releases/latest/download/VodLabs-Recorder-macOS-arm64.dmg) |
-| macOS, Intel | [VodLabs-Recorder-macOS-x64.dmg](https://github.com/vodlabs-io/recorder/releases/latest/download/VodLabs-Recorder-macOS-x64.dmg) |
-| Windows 11, x64 | [VodLabs-Recorder-Windows-x64-Setup.zip](https://github.com/vodlabs-io/recorder/releases/latest/download/VodLabs-Recorder-Windows-x64-Setup.zip) |
-| Windows 11, Arm | [VodLabs-Recorder-Windows-arm64-Setup.zip](https://github.com/vodlabs-io/recorder/releases/latest/download/VodLabs-Recorder-Windows-arm64-Setup.zip) |
-| Linux, x64 | [VodLabs-Recorder-Linux-x64-Setup.tar.gz](https://github.com/vodlabs-io/recorder/releases/latest/download/VodLabs-Recorder-Linux-x64-Setup.tar.gz) |
+| v1 | 팬더티비 로그인 창과 쿠키 저장 지원. 게스트도 받는 `sessKey`만으로 로그인 성공을 판단하지 않고 실제 로그인 상태 확인 |
+| v2 | 저장된 계정으로 팬더티비의 방송 조회·재생 API를 로컬 엔진에서 직접 호출. 계정 쿠키를 미디어 CDN에 전달하지 않음 |
+| v3 | 서버 등록 응답·초기 상태·실시간 알림을 현재 등록 목록과 대조. 미등록 방송자의 표시와 녹화 대기열 진입 방지 |
 
-The app updates itself. [Installing](docs/install.md) covers the first-launch
-warnings on each system.
+여러 방송을 동시에 녹화하는 기존 구조는 유지합니다. 플랫폼이 요구하는 성인 인증·유료 이용·비밀번호 등 시청 권한 제한도 그대로 적용됩니다. 앱의 메뉴와 설정 UI는 아직 영어입니다.
 
-To install only the command-line tool, on macOS or Linux (AI agents and scripts:
-see [the agent guide](docs/agents.md)):
+## 데이터 저장
 
-```sh
-curl -fsSL https://vodlabs.io/install.sh | sh
-```
+공식 앱과 별도의 개인 설정 폴더를 사용합니다.
 
-On Windows, in PowerShell:
+- 설정·방송자 목록·로그인: `~/Library/Application Support/PandaLogin Personal/config`
+- 캐시·로그: `~/Library/Caches/PandaLogin Personal`
+- 기본 녹화 폴더: `~/Downloads/recordings`
 
-```powershell
-irm https://vodlabs.io/install.ps1 | iex
-```
+수정판 간 업데이트에서는 개인 설정을 유지합니다. **공식 앱의 기존 등록 목록을 자동으로 가져오는 기능은 없습니다.** 공식 앱과 개인 수정판이 클라우드 연결 식별정보를 공유할 수 있으므로 동시에 실행하지 마세요. 자동 업데이트는 꺼 두었습니다.
 
-Then see [Getting started](docs/getting-started.md).
+## 검증 범위
 
-On a server or NAS, run it in Docker, with the app's interface in your browser:
+- `go vet ./...`, `go test ./...` 통과.
+- 로그인 관련 데스크톱 회귀 테스트와 신규 팬더티비/방송자 목록 테스트 통과.
+- M칩용 엔진 교차 컴파일, 앱 리소스·실행 파일 해시 및 DMG 압축 해제 후 무결성 검사 완료.
+- v2 팬더티비 실제 녹화 성공이 확인됐습니다. **v3의 실제 맥 동작 전체를 검증한 것은 아닙니다.**
 
-```sh
-docker compose up -d   # with this repository's compose.yaml
-docker compose exec recorder vod web url
-```
+[검증 기록](PANDA-LOGIN-VALIDATION.md)과 [한국어 사용 안내](PANDA-LOGIN-README.ko.md)에 한계와 변경 사항을 정리했습니다. GitHub Actions는 Go 전체 검사와 데스크톱 로그인 회귀 테스트를 실행합니다.
 
-See [Running in Docker](docs/docker.md).
+## 소스와 빌드
 
-## How it works, and what VodLabs sees
+원본 이력에 개인 수정 커밋을 추가한 독립 저장소입니다. 원본의 코드 기여자를 유지합니다.
 
-- **Recording happens on your machine.** Video goes straight from the
-  platform to your disk. It never passes through VodLabs.
-- **Live status updates come from the VodLabs service.** It tells your recorder when a
-  streamer goes live, so the app needs it to start recordings.
-- **Your platform logins never leave your device.** They are stored encrypted
-  and used only on this machine.
-- **The free plan is an exchange.** Your recorder also runs some live checks for 
-other users, and they do the same for you. The service keeps your list of streamers, 
-your IP address and your app version, to run the service fairly and to stop abuse.
+- 원본 저장소: https://github.com/vodlabs-io/recorder
+- 원본 기준 커밋: `615535c9cbbae9672ac38bc73d812169dbeb6925`
+- 재사용한 macOS 네이티브 런타임: 공식 `v0.0.44` Apple Silicon 배포본
+- 원본 문서: [README.upstream.md](README.upstream.md), [CONTRIBUTING.md](CONTRIBUTING.md)
 
-[What the recorder sends to VodLabs](docs/data.md) has the details, and
-links the code that does each part. The
-[VodLabs privacy policy](https://vodlabs.io/privacy) covers the rest.
+Go 엔진은 태그를 포함한 전체 체크아웃에서 `./scripts/build.sh`로 빌드합니다. macOS 개인 실행기는 `cmd/personal-launcher`, 데스크톱 로그인 번들 적용 스크립트는 `scripts/patch-personal-macos-bundle.py`에 있습니다. DMG는 공식 네이티브 런타임을 재사용하고 수정 코드와 엔진을 결합한 후 ad-hoc 서명한 빌드입니다. 플랫폼 지원 일부는 원본의 비공개 클라우드 서비스에 의존하며, 팬더티비 인증 조회는 v2부터 직접 처리합니다.
 
-## Build from source
+원본의 릴리스·네이티브 빌드·CLA 워크플로는 참고용으로 `.github/upstream-workflows`에 보존했습니다. 이 저장소에서는 실행되지 않습니다. 여기서 변경안을 올리는 것은 원본 프로젝트에 기여하거나 원본 CLA에 서명한 것으로 간주되지 않습니다.
 
-You need [Go](https://go.dev/dl/) (it fetches the exact version `go.mod`
-names) and [Bun](https://bun.sh).
+## 라이선스와 출처
 
-```sh
-git clone https://github.com/vodlabs-io/recorder.git
-cd recorder
-./scripts/build.sh    # downloads the pinned FFmpeg, then builds ./vlrecd and ./vod
-bun install
-bun run dev:all       # the daemon and the desktop app, reloading as you edit the UI
-```
+Required Notice: Copyright © 2026 VodLabs (https://vodlabs.io)
 
-Builds from source use the same VodLabs service as the released app.
-[CONTRIBUTING.md](CONTRIBUTING.md) covers the development setup.
-
-## More
-
-- [User guide](docs/README.md), also at [vodlabs.io/docs](https://vodlabs.io/docs/)
-- [Guides](https://vodlabs.io/guides/) and [what's new in each release](https://vodlabs.io/changelog/)
-- [Contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md)
-- [License](LICENSE): PolyForm Noncommercial 1.0.0. [LICENSING.md](LICENSING.md)
-  explains what that allows and how to get a commercial license.
-- [Third-party notices](THIRD_PARTY_NOTICES.md), including the source of the
-  embedded FFmpeg
-
-VodLabs is not affiliated with, or endorsed by, any of the platforms it records
-from. Their names are trademarks of their owners.
+[LICENSE](LICENSE), [LICENSING.md](LICENSING.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 함께 배포합니다. 녹화물의 보관·공유에는 원저작자와 플랫폼의 권리를 존중하세요.
