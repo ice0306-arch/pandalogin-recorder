@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/vodlabs-io/recorder/internal/pandalive"
 	"github.com/vodlabs-io/recorder/internal/streamer"
 	"github.com/vodlabs-io/recorder/internal/vlstate"
 )
@@ -82,6 +83,24 @@ func (c *Client) fetchStatus(ctx context.Context, opts statusOpts, id ...streame
 		"authed", opts.authed, "recheck", opts.recheck, "streams_only", opts.streamsOnly)
 	if err := c.checkBlocked(); err != nil {
 		return nil, err
+	}
+	// PandaLive's cloud adapter can leave a signed-in room restricted without
+	// requesting auth_platform, so it never spends the locally stored session.
+	// Resolve signed-in checks and re-signs directly on this machine instead.
+	if opts.authed && len(id) == 1 && id[0].Platform == "pandalive" && c.cookies != nil {
+		if sess, ok := c.cookies.Get("pandalive"); ok {
+			var transport http.RoundTripper
+			if c.httpClient != nil {
+				transport = c.httpClient.Transport
+			}
+			state, err := pandalive.Check(ctx, transport, id[0].StreamerKey, sess.Header())
+			if err != nil {
+				return nil, err
+			}
+			log.Info("PandaLive direct authenticated check", "status", state.Status,
+				"reason", state.LiveMetadata.Extra["pandalive_reason"])
+			return streamer.List{state}, nil
+		}
 	}
 	timestamp := time.Now().Unix()
 	reqURL := apiBaseURL + streamersRoute
