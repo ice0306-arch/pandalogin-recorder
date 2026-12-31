@@ -1,13 +1,13 @@
-# PandaLogin Recorder v3 — 팬더티비 로그인 개인 수정판
+# PandaLogin Recorder v4 — 팬더티비 로그인 개인 수정판
 
 VodLabs Recorder 공개 소스에 팬더티비 로그인 지원을 추가한 비상업적 개인 수정판입니다. 공식 VodLabs 앱과 구분되는 이름과 기본 macOS 앱 아이콘을 사용합니다.
 
 ## DMG 설치
 
 1. 기존 수정 앱을 메뉴의 Quit로 완전히 종료합니다. 창의 빨간 닫기 버튼만 누르면 종료되지 않습니다.
-2. `PandaLogin-Recorder-Mac-arm64-v3.dmg`를 엽니다.
+2. `PandaLogin-Recorder-Mac-arm64-v4.dmg`를 엽니다.
 3. `PandaLogin Recorder.app`을 `Applications`로 끌어 옮기고 기존 수정 앱을 교체합니다.
-4. 응용 프로그램 폴더에서 앱을 실행합니다. macOS 14 이상, Apple Silicon 전용입니다. 앱 메뉴의 이름에 v3가 표시되는지 확인합니다.
+4. 응용 프로그램 폴더에서 앱을 실행합니다. macOS 14 이상, Apple Silicon 전용입니다. 앱 메뉴의 이름에 v4가 표시되는지 확인합니다.
 5. 기존 개인 수정판의 계정과 방송 목록을 그대로 사용합니다. 계정이 없다면 Accounts에서 PandaLive에 로그인합니다.
 6. 방송 하나를 짧게 녹화해 재생을 확인한 뒤 여러 방송을 등록해 확인합니다.
 
@@ -42,3 +42,9 @@ v1에서는 일반 방송 녹화와 Accounts의 Active 상태가 확인돼도 �
 원본: https://github.com/vodlabs-io/recorder
 
 동봉된 LICENSE, LICENSING.md, THIRD_PARTY_NOTICES.md를 유지합니다. 비밀번호·쿠키·토큰은 공유하지 마세요.
+
+## 앱에서 방송자 목록 백업·가져오기 (v4)
+
+macOS 상단 메뉴 **방송자 목록 → 백업 저장…**에서 저장할 폴더를 선택합니다. TOML 파일에 등록 목록·태그·방송자별 설정이 저장되며 로그인 정보나 영상은 포함되지 않습니다.
+
+**백업 가져오기…**로 파일을 선택하거나 **원본 VODlabs 목록 가져오기…**로 공식 앱에 남아 있는 목록을 읽을 수 있습니다. 추가·중복 개수를 확인한 뒤 가져오면 기존 항목은 유지하고 새 항목만 합칩니다. 새 항목은 녹화가 꺼진 상태로 추가됩니다. 변경 직전 목록은 자동으로 별도 백업하며 완료 창에 경로를 표시합니다. 원본 목록은 변경하지 않습니다.

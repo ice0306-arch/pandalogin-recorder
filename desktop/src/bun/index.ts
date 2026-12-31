@@ -8,6 +8,7 @@ import Electrobun, {
   app,
 } from "electrobun/main";
 import type { AppRPCType } from "../rpc";
+import { runStreamerBackup, streamerBackupMenu } from "./streamer-backup";
 import type {
   VODDeleteManyResponse,
   VODCancelMovesResponse,
@@ -1345,6 +1346,7 @@ ApplicationMenu.setApplicationMenu([
       },
     ],
   },
+  streamerBackupMenu,
   {
     label: "Edit",
     submenu: [
@@ -1375,6 +1377,9 @@ ApplicationMenu.setApplicationMenu([
 ApplicationMenu.on("application-menu-clicked", (event: unknown) => {
   const action = (event as { data?: { action?: string } }).data?.action ?? "";
   if (action === "quit") requestQuit();
+  if (action.startsWith("streamer-backup-")) {
+    void runStreamerBackup(session, { home: Utils.paths.home, openFileDialog: Utils.openFileDialog, showMessageBox: Utils.showMessageBox }, action);
+  }
 });
 
 // MARK: Tray

@@ -48,4 +48,4 @@ jobs:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
       - name: Login and proxy-boundary regressions
-        run: bun test desktop/src/bun/pandalive-login.test.ts desktop/src/bun/platform-login.test.ts desktop/src/bun/proxy-coverage.test.ts
+        run: bun test desktop/src/bun/streamer-backup.test.ts desktop/src/bun/pandalive-login.test.ts desktop/src/bun/platform-login.test.ts desktop/src/bun/proxy-coverage.test.ts

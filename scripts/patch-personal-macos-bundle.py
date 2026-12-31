@@ -15,7 +15,7 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
-revision = 3
+revision = 4
 display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"
@@ -64,6 +64,17 @@ replace_once("const cookies = captureCookies(login, held);", """let cookies = ca
         if (!signedIn) cookies = null;
         if (!(await daemonHasLogin(session, platform))) return "skipped";
       }""")
+# Compile the menu helper from the same source covered by desktop tests.
+backup = (root / "desktop/src/bun/streamer-backup.ts").read_text().replace("export ", "")
+compiled_backup = subprocess.run([
+    bun, "-e", "let s=await Bun.stdin.text();console.log(new Bun.Transpiler({loader:'ts',target:'bun'}).transformSync(s));"
+], input=backup, text=True, capture_output=True, check=True).stdout
+replace_once('setApplicationMenu([',
+    'var {runStreamerBackup,streamerBackupMenu}=(()=>{\n' + compiled_backup +
+    '\nreturn {runStreamerBackup,streamerBackupMenu};})();\nsetApplicationMenu([')
+replace_once('    label: "Edit",', '    ...streamerBackupMenu,\n  },\n  {\n    label: "Edit",')
+replace_once('  const action = event.data?.action ?? "";\n  if (action === "quit")',
+    '  const action = event.data?.action ?? "";\n  if (action.startsWith("streamer-backup-"))\n    void runStreamerBackup(session, {home: paths.home, openFileDialog, showMessageBox}, action);\n  if (action === "quit")')
 bundle = bundle.replace("VodLabs Recorder", display_name)
 bundle_path.write_text(bundle)
 

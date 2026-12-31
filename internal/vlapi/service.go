@@ -152,6 +152,8 @@ func Init(
 	vs.addSharingEndpoints(ms, cloudGroup)
 	streamersGroup := ms.AddGroup("streamer")
 	streamersGroup.AddEndpoint("list", micro.HandlerFunc(vs.handleListStreamers))
+	streamersGroup.AddEndpoint("backup_export", micro.HandlerFunc(vs.handleStreamerBackupExport))
+	streamersGroup.AddEndpoint("backup_import", micro.HandlerFunc(vs.handleStreamerBackupImport))
 	streamersGroup.AddEndpoint("add", micro.HandlerFunc(vs.handleAddStreamer))
 	streamersGroup.AddEndpoint("add_many", micro.HandlerFunc(vs.handleAddManyStreamers))
 	streamersGroup.AddEndpoint("record_once", micro.HandlerFunc(vs.handleRecordOnce))

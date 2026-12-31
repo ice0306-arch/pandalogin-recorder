@@ -22,6 +22,8 @@ export const Subjects = {
   // Folders mounted into a container daemon, for folder settings. Local-only.
   configFolders: "config.folders",
   streamerList: "streamer.list",
+  streamerBackupExport: "streamer.backup_export",
+  streamerBackupImport: "streamer.backup_import",
   streamerAdd: "streamer.add",
   // Adds several at once, by platform and username. LOCAL-ONLY.
   streamerAddMany: "streamer.add_many",

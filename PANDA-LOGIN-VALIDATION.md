@@ -46,3 +46,7 @@ Unregistered SOOP broadcasters could appear in Streamers, not merely in the reco
 v3 filters subscription responses against the actual requested identities (including legacy URL-to-key mappings), filters initial state to the accepted subscription set, and ignores pushed notifications for unregistered/removed broadcasters. Updates required to finish an already active recording remain allowed. No identity, credentials, registration file, or recording is deleted or migrated; the cloud identity format remains unchanged. The official app and personal app should not run simultaneously against that shared identity. Existing personal PandaLive logins and configured broadcasters remain in the same folders.
 
 Regression tests cover unrelated SOOP subscriptions, legacy URL resolution, unregistered notifications producing neither rows nor recording/status work, initial snapshots containing unregistered broadcasters, and the existing in-flight recording/removal behavior. The full cloud package passed after the fix.
+
+## v4 방송자 목록 메뉴
+
+로컬 API를 통한 TOML 내보내기, 미리보기, 중복 제외 병합과 변경 전 자동 백업을 추가했습니다. 신규 항목 녹화는 기본 해제됩니다. 파서·원자적 저장·API·데스크톱 메뉴 흐름을 자동 테스트합니다. macOS 실제 네이티브 대화상자와 설치 실행은 이 Linux 빌드 환경에서 검증하지 못했습니다.

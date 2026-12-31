@@ -77,6 +77,10 @@ func (sf *StreamersFile) LastHash() [32]byte {
 func (sf *StreamersFile) AllIDs() streamer.StreamerRefs {
 	sf.mu.RLock()
 	defer sf.mu.RUnlock()
+	return sf.allIDsLocked()
+}
+
+func (sf *StreamersFile) allIDsLocked() streamer.StreamerRefs {
 
 	seen := make(map[string]struct{}, len(sf.listed))
 	out := make(streamer.StreamerRefs, 0, len(sf.listed))
@@ -106,6 +110,10 @@ func (sf *StreamersFile) AllIDs() streamer.StreamerRefs {
 func (sf *StreamersFile) Load() error {
 	sf.mu.Lock()
 	defer sf.mu.Unlock()
+	return sf.loadLocked()
+}
+
+func (sf *StreamersFile) loadLocked() error {
 
 	if err := EnsureStreamersFileExists(sf.path); err != nil {
 		return fmt.Errorf("failed to ensure streamers file exists: %w", err)
@@ -283,6 +291,18 @@ type tomlKV struct {
 func (sf *StreamersFile) Write() error {
 	sf.mu.Lock()
 	defer sf.mu.Unlock()
+	data, err := sf.encodeLocked()
+	if err != nil {
+		return err
+	}
+	if err := writeFileAtomic(sf.path, data, 0644); err != nil {
+		return fmt.Errorf("failed to write streamers file %s: %w", sf.path, err)
+	}
+	sf.lastWrittenHash = sha256.Sum256(data)
+	return nil
+}
+
+func (sf *StreamersFile) encodeLocked() ([]byte, error) {
 
 	// Normalize the rule set before serializing so rules with identical options
 	// collapse into one entry, regardless of how they were produced.
@@ -291,26 +311,22 @@ func (sf *StreamersFile) Write() error {
 	var buf bytes.Buffer
 	buf.WriteString("[streamers]\n")
 	if err := writeKVs(&buf, listedToKVs(sf.listed)); err != nil {
-		return fmt.Errorf("failed to encode streamers: %w", err)
+		return nil, fmt.Errorf("failed to encode streamers: %w", err)
 	}
 	for _, r := range sf.rules {
 		buf.WriteString("\n[[rules]]\n")
 		if err := writeKVs(&buf, r.toKVs()); err != nil {
-			return fmt.Errorf("failed to encode rule: %w", err)
+			return nil, fmt.Errorf("failed to encode rule: %w", err)
 		}
 	}
 	for _, t := range sf.tags {
 		buf.WriteString("\n[[tags]]\n")
 		if err := writeKVs(&buf, t.toKVs()); err != nil {
-			return fmt.Errorf("failed to encode tag: %w", err)
+			return nil, fmt.Errorf("failed to encode tag: %w", err)
 		}
 	}
 
-	if err := writeFileAtomic(sf.path, buf.Bytes(), 0644); err != nil {
-		return fmt.Errorf("failed to write streamers file %s: %w", sf.path, err)
-	}
-	sf.lastWrittenHash = sha256.Sum256(buf.Bytes())
-	return nil
+	return buf.Bytes(), nil
 }
 
 // writeKVs writes each pair to buf as a TOML line, preserving slice order.
