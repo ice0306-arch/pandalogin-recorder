@@ -8,6 +8,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { RecordingCardControls } from "@/components/recording-card-controls"
 import { Card } from "@/components/ui/card"
 import RecordingTimer, { formatElapsed } from "@/components/recording-timer"
 import { STATUS_BADGE_CLASSES } from "@/components/ui/status-indicator"
@@ -198,6 +199,7 @@ function JobCard({
   const interrupted = s.activity === "interrupted"
   const label = streamerLabel(s)
   return (
+    <RecordingCardControls s={s}>
     <Card className="gap-0 p-3">
       <div className="flex items-center gap-2.5">
         <Avatar className="size-9 shrink-0">
@@ -233,7 +235,7 @@ function JobCard({
       <div className="mt-2.5 flex items-center justify-between">
         <RecordingTime
           id={`${s.platform}/${s.username}`}
-          frozen={processing || moving || movingRetry || interrupted}
+          frozen={processing || moving || movingRetry || interrupted || s.stoppedByUser}
         />
         {recording && (
           // Standard badge; the pulsing red dot is the app's recording motif —
@@ -276,6 +278,7 @@ function JobCard({
         />
       )}
     </Card>
+    </RecordingCardControls>
   )
 }
 
@@ -348,7 +351,7 @@ export function JobCards({
           <AccordionTrigger className="hover:no-underline">
             <span className="flex items-center gap-2.5">
               <span className="group-hover/accordion-trigger:underline">
-                녹화·처리 중
+                녹화·처리 / 중지
               </span>
               <Badge variant="secondary" className="tabular-nums">
                 {recording.length}

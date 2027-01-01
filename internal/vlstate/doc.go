@@ -48,9 +48,10 @@ const (
 // dashboard row. High-frequency recording stats stay in the separate
 // "session.<id>.stats" keys; ActiveSessionID points clients at the right one.
 type StreamerDoc struct {
-	Schema   int    `json:"schema"`
-	Platform string `json:"platform,omitempty"`
-	Username string `json:"username,omitempty"`
+	StoppedByUser bool   `json:"stopped_by_user,omitempty"`
+	Schema        int    `json:"schema"`
+	Platform      string `json:"platform,omitempty"`
+	Username      string `json:"username,omitempty"`
 	// DisplayName is the label to render in place of Username, for platforms
 	// whose username is an opaque id. Presentation only — Username remains the
 	// identity, the KV key and the output path. Empty means show Username.

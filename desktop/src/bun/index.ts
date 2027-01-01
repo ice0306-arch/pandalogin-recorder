@@ -463,6 +463,8 @@ const rpc = BrowserView.defineRPC<AppRPCType>({
       enableStreamer: (ref: StreamerRef) =>
         mutate(Subjects.streamerRecordOn, refPayload(ref)),
       enableAllStreamers: () => mutate(Subjects.streamerRecordOnAll, {}),
+      stopCurrentRecording: (ref: StreamerRef) => mutate(Subjects.streamerStopCurrent, refPayload(ref)),
+      resumeCurrentRecording: (ref: StreamerRef) => mutate(Subjects.streamerResumeCurrent, refPayload(ref)),
       finishRecording: (ref: StreamerRef) =>
         mutate(Subjects.streamerFinishRecording, refPayload(ref)),
       checkStreamer: (ref: StreamerRef) =>

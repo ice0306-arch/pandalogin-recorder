@@ -15,7 +15,7 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
-revision = 8
+revision = 9
 display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"
@@ -75,6 +75,10 @@ replace_once('setApplicationMenu([',
 replace_once('    label: "Edit",', '    ...streamerBackupMenu,\n  },\n  {\n    label: "Edit",')
 replace_once('  const action = event.data?.action ?? "";\n  if (action === "quit")',
     '  const action = event.data?.action ?? "";\n  if (action.startsWith("streamer-backup-"))\n    void runStreamerBackup(session, {home: paths.home, openFileDialog, showMessageBox}, action);\n  if (action === "quit")')
+replace_once('avatarUrl: avatars && doc.avatar_url || undefined,',
+    'avatarUrl: avatars && doc.avatar_url || undefined,\n        stoppedByUser: doc.stopped_by_user ?? false,')
+replace_once('finishRecording: (ref) => mutate(Subjects.streamerFinishRecording, refPayload(ref)),',
+    'stopCurrentRecording: (ref) => mutate("streamer.stop_current", refPayload(ref)),\n      resumeCurrentRecording: (ref) => mutate("streamer.resume_current", refPayload(ref)),\n      finishRecording: (ref) => mutate(Subjects.streamerFinishRecording, refPayload(ref)),')
 bundle = bundle.replace("VodLabs Recorder", display_name)
 bundle_path.write_text(bundle)
 

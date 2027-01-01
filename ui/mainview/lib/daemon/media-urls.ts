@@ -3,6 +3,7 @@ import type { RecordingStreamUrls } from "./client"
 // MediaUrls are the daemon's recording routes: a file, its timeline-preview
 // track, and a whole recording as one stream.
 export type MediaUrls = {
+  recordingPreview: (platform: string, username: string) => string
   media: (dir: string, file: string, download?: boolean) => string
   previewTrack: (dir: string, file: string) => string
   stream: (dir: string, start: string) => RecordingStreamUrls
@@ -13,6 +14,12 @@ export type MediaUrls = {
 export function mediaUrls(base: string): MediaUrls {
   const at = (path: string) => new URL(path, base)
   return {
+    recordingPreview: (platform, username) => {
+      const u = at("api/recording/preview.mp4")
+      u.searchParams.set("platform", platform)
+      u.searchParams.set("username", username)
+      return u.href
+    },
     media: (dir, file, download = false) => {
       const u = at("api/vods/file")
       u.searchParams.set("dir", dir)

@@ -45,12 +45,13 @@ func scrubDiagnosticLog(text string) string {
 // It exports a whitelist of status fields and bounded, scrubbed log tails.
 func (s *Service) handleLocalDiagnostics(req micro.Request) {
 	type entry struct {
-		Platform string `json:"platform"`
-		Username string `json:"username"`
-		Record   bool   `json:"record"`
-		Monitor  bool   `json:"monitor"`
-		Status   string `json:"status"`
-		Activity string `json:"activity"`
+		StoppedByUser bool   `json:"stopped_by_user,omitempty"`
+		Platform      string `json:"platform"`
+		Username      string `json:"username"`
+		Record        bool   `json:"record"`
+		Monitor       bool   `json:"monitor"`
+		Status        string `json:"status"`
+		Activity      string `json:"activity"`
 	}
 	type account struct {
 		Platform string `json:"platform"`
@@ -72,7 +73,7 @@ func (s *Service) handleLocalDiagnostics(req micro.Request) {
 		Streamers        []entry   `json:"streamers"`
 		Logs             []logFile `json:"logs"`
 		Notice           string    `json:"notice"`
-	}{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Version: version.Version, Commit: version.Commit, OS: runtime.GOOS, Arch: runtime.GOARCH, PersonalRevision: 8, Notice: "Recent log tails only; credential-bearing lines and URLs removed. This file remains local until you share it."}
+	}{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Version: version.Version, Commit: version.Commit, OS: runtime.GOOS, Arch: runtime.GOARCH, PersonalRevision: 9, Notice: "Recent log tails only; credential-bearing lines and URLs removed. This file remains local until you share it."}
 	for _, platform := range []string{"soop", "pandalive"} {
 		a := account{Platform: platform}
 		if s.cookies != nil {
@@ -95,6 +96,7 @@ func (s *Service) handleLocalDiagnostics(req micro.Request) {
 				if doc, err := vlstate.GetStreamerDoc(ctx, s.kv, id.StreamerKey); err == nil {
 					e.Status = string(doc.Status)
 					e.Activity = doc.Activity
+					e.StoppedByUser = doc.StoppedByUser
 				}
 			}
 			report.Streamers = append(report.Streamers, e)

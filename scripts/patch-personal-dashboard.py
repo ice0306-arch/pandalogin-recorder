@@ -66,6 +66,35 @@ old = 'function Ib({onChoose:e,onAccounts:t}){let n=$(e=>e.platforms),r='
 assert s.count(old) == 1
 s = s.replace(old, 'function Ib({onChoose:e,onAccounts:t}){let n=usePersonalAddPlatforms($(e=>e.platforms)).platforms,r=')
 
+# The hovered card reads only an authenticated local recording preview.
+preview_helpers = compile_ts((root / 'ui/mainview/lib/recording-preview.ts').read_text().replace('export ', ''), 'ts')
+control_source = (root / 'ui/mainview/components/recording-card-controls.tsx').read_text()
+control_source = re.sub(r'^import[\s\S]*?from ["\'][^"\']+["\']\n', '', control_source, flags=re.M).replace('export ', '')
+controls = compile_ts(control_source, 'tsx')
+controls = re.sub(r'\bjsx_[a-zA-Z0-9_]+', 'X.jsx', controls)
+controls = re.sub(r'\bjsxs_[a-zA-Z0-9_]+', 'X.jsxs', controls)
+controls = re.sub(r'\bFragment_[a-zA-Z0-9_]+', 'X.Fragment', controls)
+control_bundle = ('var RecordingCardControls=(()=>{'
+    'const useState=z.useState,useEffect=z.useEffect,useRef=z.useRef,Button=Z,createPortal=ul.createPortal,getDaemonClient=y;'
+    + preview_helpers + controls + 'return RecordingCardControls;})();')
+assert s.count('function K8({s:e,filtering:t,onUsernameClick:n})') == 1
+s = s.replace('function K8({s:e,filtering:t,onUsernameClick:n})',
+    control_bundle + 'function K8(props){return X.jsx(RecordingCardControls,{s:props.s,children:X.jsx(PersonalOriginalJobCard,props)})}'
+    + 'function PersonalOriginalJobCard({s:e,filtering:t,onUsernameClick:n})')
+assert s.count('frozen:o||s||c||u') == 1
+s = s.replace('frozen:o||s||c||u', 'frozen:o||s||c||u||e.stoppedByUser')
+start_media = s.index('function S(e){let t=t=>new URL(t,e);')
+end_media = s.index('var C=new Set', start_media)
+urls = (root / 'ui/mainview/lib/daemon/media-urls.ts').read_text()
+urls = re.sub(r'^import[^\n]+\n', '', urls, flags=re.M).replace('export ', '')
+s = s[:start_media] + 'var S=(()=>{' + compile_ts(urls, 'ts') + 'return mediaUrls;})();' + s[end_media:]
+old = 'mediaUrl:(e,t,n)=>M?.media(e,t,n)??``,previewTrackUrl:'
+assert s.count(old) == 1
+s = s.replace(old, 'recordingPreviewUrl:(p,u)=>M?.recordingPreview(p,u)??``,mediaUrl:(e,t,n)=>M?.media(e,t,n)??``,previewTrackUrl:')
+old = 'finishRecording:e=>A.finishRecording(e),checkStreamer:'
+assert s.count(old) == 1
+s = s.replace(old, 'stopCurrentRecording:e=>A.stopCurrentRecording(e),resumeCurrentRecording:e=>A.resumeCurrentRecording(e),finishRecording:e=>A.finishRecording(e),checkStreamer:')
+
 # Build the app's real stylesheet, including new option-panel/pager classes.
 # The showcase entry uses the same UI and needs no native macOS SDK.
 built = subprocess.run([bun, 'x', 'vite', 'build', '--config', 'tools/showcase/harness/vite.config.ts'],

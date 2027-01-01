@@ -29,6 +29,11 @@ function renderer() {
           if (!Object.is(next, states[index])) { states[index] = next; changed = true; }
         }];
       },
+      useRef(initial) {
+        const index = cursor++;
+        if (!(index in states)) states[index] = {current:initial};
+        return states[index];
+      },
       useEffect(callback, deps) {
         const index = cursor++;
         if (!dependencies[index] || deps.some((d, i) => !Object.is(d, dependencies[index][i]))) {
@@ -108,3 +113,19 @@ a.updateSelection(null); a = first.read(); assert.equal(a.platforms.length, 3);
 assert(bundle.includes('if(!p||!e||!r.some(e=>e.name===p)){'));
 assert(bundle.includes('value:r.some(e=>e.name===p)?p:null,onValueChange:'));
 console.log('Desktop bundle passed: 12-card pages, wraparound, filter/reset/clamp, persistent platform choices, cross-dialog sync, and hidden-platform guards.');
+
+// The recording controls call dedicated stop/resume endpoints, never toggles.
+const controlHost=renderer();let stopped=0,resumed=0;
+const controlClient={stopCurrentRecording:async()=>{stopped++},resumeCurrentRecording:async()=>{resumed++}};
+const controlContext={...context,z:controlHost.hooks,ul:{createPortal:(tree)=>tree},y:()=>controlClient,document:{body:{}}};
+start=bundle.indexOf('var RecordingCardControls=(()=>{');end=bundle.indexOf('function K8(',start);
+assert(start>=0&&end>start);
+const Controls=vm.runInNewContext(bundle.slice(start,end)+'RecordingCardControls',controlContext);
+let controls=controlHost.render(Controls,{s:jobs[0],children:null});
+nodes(controls,'Z').find((n)=>n.props.children==='녹화 종료').props.onClick();
+assert.equal(stopped,1);
+controls=controlHost.render(Controls,{s:{...jobs[0],activity:'monitoring',stoppedByUser:true},children:null});
+nodes(controls,'Z').find((n)=>n.props.children==='다시 녹화').props.onClick();
+assert.equal(resumed,1);
+assert(bundle.includes('recordingPreviewUrl:(p,u)=>M?.recordingPreview(p,u)'));
+console.log('Desktop recording controls passed: dedicated stop/resume actions and local preview URL binding.');

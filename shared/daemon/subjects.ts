@@ -36,6 +36,8 @@ export const Subjects = {
   streamerRecordOnAll: "streamer.record_on_all",
   streamerCheck: "streamer.check",
   // Finishes an interrupted recording now instead of holding it for a resume.
+  streamerStopCurrent: "streamer.stop_current",
+  streamerResumeCurrent: "streamer.resume_current",
   streamerFinishRecording: "streamer.finish_recording",
   streamerSetOptions: "streamer.set_options",
   // Samples the Storage roots now, retries moves into the reachable ones and

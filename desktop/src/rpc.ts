@@ -126,6 +126,8 @@ export type AppRPCType = {
       disableAllStreamers: { params: {}; response: string };
       enableStreamer: { params: StreamerRef; response: string };
       enableAllStreamers: { params: {}; response: string };
+      stopCurrentRecording: { params: StreamerRef; response: string };
+      resumeCurrentRecording: { params: StreamerRef; response: string };
       finishRecording: { params: StreamerRef; response: string };
       checkStreamer: { params: StreamerRef; response: string };
       setStreamerOptions: { params: SetStreamerOptionsParams; response: string };

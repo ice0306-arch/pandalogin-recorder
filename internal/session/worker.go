@@ -138,7 +138,7 @@ func (w *worker) stopReason() stopReason {
 // than finished: it kept something, its stream was live when it stopped, and
 // it was not stopped because its streamer is gone.
 func (w *worker) resumable() bool {
-	if w.resume == nil || w.resumeWindow <= 0 || w.stopReason() == stopRemoved || len(w.output.Parts) == 0 {
+	if w.resume == nil || w.resumeWindow <= 0 || (w.stopReason() == stopRemoved || w.stopReason() == stopUserFinished) || len(w.output.Parts) == 0 {
 		return false
 	}
 	str := w.str.Load()

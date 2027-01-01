@@ -134,6 +134,7 @@ const electrobunClient: DaemonClient = {
     }
     return media != null
   },
+  recordingPreviewUrl: (platform, username) => media?.recordingPreview(platform, username) ?? "",
   mediaUrl: (dir, file, download) => media?.media(dir, file, download) ?? "",
   previewTrackUrl: (dir, file) => media?.previewTrack(dir, file) ?? "",
   recordingStreamUrls: (dir, start) => media?.stream(dir, start) ?? null,
@@ -207,6 +208,8 @@ const electrobunClient: DaemonClient = {
   disableAllStreamers: () => req.disableAllStreamers({}),
   enableStreamer: (ref) => req.enableStreamer(ref),
   enableAllStreamers: () => req.enableAllStreamers({}),
+  stopCurrentRecording: (ref) => req.stopCurrentRecording(ref),
+  resumeCurrentRecording: (ref) => req.resumeCurrentRecording(ref),
   finishRecording: (ref) => req.finishRecording(ref),
   checkStreamer: (ref) => req.checkStreamer(ref),
   setStreamerOptions: (params) => req.setStreamerOptions(params),

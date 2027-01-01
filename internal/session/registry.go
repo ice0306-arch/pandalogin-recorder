@@ -24,6 +24,7 @@ import (
 
 // Registry manages the active Sessions (workers) for streamers.
 type Registry struct {
+	manualMu      sync.Mutex // serializes per-broadcast stop/resume holds
 	workers       map[streamer.StreamerKey]*worker
 	mu            sync.RWMutex                  // Protects access to the workers map
 	wg            sync.WaitGroup                // Waits for all active workers to finish
@@ -141,6 +142,13 @@ func (r *Registry) dispatch(ctx context.Context, str streamer.StreamerState) err
 	worker, ok := r.workers[str.StreamerKey]
 	r.mu.RUnlock()
 
+	held, err := r.heldForBroadcast(ctx, str)
+	if err != nil {
+		return fmt.Errorf("read manual recording stop: %w", err)
+	}
+	if held && !ok {
+		return nil
+	}
 	if !ok {
 		log.Debug("No worker found for streamer")
 
@@ -346,6 +354,9 @@ func (r *Registry) runWorker(ctx context.Context, worker *worker) {
 		if cp := r.resume.peek(worker.strKey); cp != nil {
 			r.store.SetInterrupted(bgCtx, worker.strKey, cp.SessionID, cp.resumeBy(r.resumeWindow()))
 		}
+	case ctx.Err() != nil && worker.stopReason() == stopUserFinished:
+		log.Info("Session finished on user request")
+		r.store.SetSessionState(bgCtx, worker.strKey, worker.SessionID, recording.SessionFinished)
 	case ctx.Err() != nil:
 		if strStatus == streamer.StatusRemoved {
 			// Streamer was removed; its KV is purged below, so don't persist a
@@ -379,7 +390,7 @@ func (r *Registry) runWorker(ctx context.Context, worker *worker) {
 	}
 
 	r.deregister(bgCtx, worker.strKey)
-	if worker.restart {
+	if worker.restart && worker.stopReason() != stopUserFinished {
 		// The answer reaches the dispatcher with no worker left to take it,
 		// so it starts a new session.
 		worker.requestFreshStreams()

@@ -31,6 +31,8 @@ type intervalsFunc func(ctx context.Context) (CloudIntervals, error)
 // synchronously, injected so vlapi does not depend on the cloud client. Both
 // are nil when no cloud client is wired; handlers then skip the round-trip.
 type StreamerFuncs struct {
+	StopCurrent   func(context.Context, streamer.StreamerKey) error
+	ResumeCurrent func(context.Context, streamer.StreamerKey) error
 	// Resolve names a streamer and confirms it exists, returning the canonical
 	// platform/username to store. Every error refuses the add; see
 	// rejectionCode.

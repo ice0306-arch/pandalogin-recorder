@@ -200,3 +200,9 @@ describe("StreamerState.snapshot", () => {
     expect(v.avatarUrl).toBeUndefined();
   });
 });
+
+test("manual stop reaches cards while automatic recording stays enabled", () => {
+ const s=new StreamerState()
+ s.applyKvEntry("streamer.soop.fixture.state","PUT",JSON.stringify({schema:1,platform:"soop",username:"fixture",status:"live",monitor:true,record:true,activity:"monitoring",stopped_by_user:true}))
+ expect(s.snapshot().streamers[0]).toMatchObject({stoppedByUser:true,record:true,liveStatus:"live"})
+})

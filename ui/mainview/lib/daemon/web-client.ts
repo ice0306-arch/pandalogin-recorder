@@ -456,6 +456,9 @@ export class WebDaemonClient implements DaemonClient {
   setStartAtLogin = () =>
     Promise.resolve<StartAtLogin>({ supported: false, enabled: false })
 
+  recordingPreviewUrl = (platform: string, username: string) => this.urls.recordingPreview(platform, username)
+  stopCurrentRecording = (ref: Parameters<DaemonClient["stopCurrentRecording"]>[0]) => this.mutate(Subjects.streamerStopCurrent, refPayload(ref))
+  resumeCurrentRecording = (ref: Parameters<DaemonClient["resumeCurrentRecording"]>[0]) => this.mutate(Subjects.streamerResumeCurrent, refPayload(ref))
   mediaUrl = (dir: string, file: string, download = false) =>
     this.urls.media(dir, file, download)
   prepareMedia = () => Promise.resolve(true)

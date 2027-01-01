@@ -323,6 +323,9 @@ export class ShowcaseDaemonClient implements DaemonClient {
   setStartAtLogin = (enabled: boolean) =>
     Promise.resolve<StartAtLogin>({ supported: true, enabled })
   signOut = () => Promise.resolve()
+  recordingPreviewUrl = (_platform: string, _username: string) => ""
+  stopCurrentRecording = (ref: Parameters<DaemonClient["stopCurrentRecording"]>[0]) => this.session.request<string>("streamer.stop_current", refPayload(ref))
+  resumeCurrentRecording = (ref: Parameters<DaemonClient["resumeCurrentRecording"]>[0]) => this.session.request<string>("streamer.resume_current", refPayload(ref))
   mediaUrl = (dir: string, file: string) => this.mediaRoute("media", dir, file)
   previewTrackUrl = (dir: string, file: string) => this.mediaRoute("thumbs.vtt", dir, file)
   recordingStreamUrls = () => null

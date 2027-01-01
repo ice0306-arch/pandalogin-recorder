@@ -42,13 +42,16 @@ const checkpointDirName = "sessions"
 type stopReason int32
 
 const (
-	stopShutdown    stopReason = iota // the daemon is shutting down
-	stopSwitchedOff                   // the streamer's record switch was turned off
-	stopRemoved                       // the streamer was removed
+	stopShutdown     stopReason = iota // the daemon is shutting down
+	stopSwitchedOff                    // the streamer's record switch was turned off
+	stopRemoved                        // the streamer was removed
+	stopUserFinished                   // finish this broadcast, preserving the automatic-record rule
 )
 
 func (r stopReason) String() string {
 	switch r {
+	case stopUserFinished:
+		return "user_finished"
 	case stopSwitchedOff:
 		return "switched_off"
 	case stopRemoved:

@@ -519,3 +519,17 @@ func (s *Store) flushLocked(ctx context.Context, kvKey string, st *docState) {
 		st.lastWritten = data
 	}
 }
+
+// SetStoppedByUser publishes a per-broadcast hold without changing Record.
+func (s *Store) SetStoppedByUser(ctx context.Context, key streamer.StreamerKey, stopped bool) {
+	if s == nil || !key.Valid() {
+		return
+	}
+	kvKey := DocKVKey(key)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if st := s.docs[kvKey]; st != nil {
+		st.doc.StoppedByUser = stopped
+		s.flushLocked(ctx, kvKey, st)
+	}
+}

@@ -345,6 +345,9 @@ export interface DaemonClient extends RetentionMethods, SharingMethods, TagsMeth
   // prepareMedia readies the URLs below, resolving whether they work: the
   // desktop app first asks the daemon where its player listener is.
   prepareMedia(): Promise<boolean>;
+  recordingPreviewUrl(platform: string, username: string): string;
+  stopCurrentRecording(ref: StreamerRef): Promise<string>;
+  resumeCurrentRecording(ref: StreamerRef): Promise<string>;
   // URL that plays (or, with download, saves) one file of a finished
   // recording. "" until prepareMedia resolves true.
   mediaUrl(dir: string, file: string, download?: boolean): string;

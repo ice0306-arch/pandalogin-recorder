@@ -49,3 +49,9 @@ test("shrinking lists and invalid page indices clamp safely", () => {
   expect(cardPage([1], Number.NaN).index).toBe(0)
   expect(cardPage(Array.from({ length: 13 }), 9).index).toBe(1)
 })
+
+test("manually stopped cards remain available for immediate resume", () => {
+ const jobs=[{platform:"soop",activity:"monitoring",stoppedByUser:true}]
+ expect(visibleActiveJobs(jobs,"all")).toEqual(jobs)
+ expect(activeJobPlatforms(jobs)).toEqual([{platform:"soop",count:1}])
+})

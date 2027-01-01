@@ -59,6 +59,7 @@ export type RecordingStats = {
 // StreamerView is one row in the dashboard, mapped 1:1 from the daemon's
 // per-streamer view doc (KV `streamer.<p>.<u>.state`).
 export type StreamerView = {
+  stoppedByUser?: boolean;
   platform: string;
   username: string;
   // Human-facing label for platforms whose username is an opaque id. Mutable

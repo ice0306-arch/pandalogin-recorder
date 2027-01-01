@@ -15,6 +15,7 @@ import (
 	"github.com/vodlabs-io/recorder/internal/diskspace"
 	"github.com/vodlabs-io/recorder/internal/encoding"
 	"github.com/vodlabs-io/recorder/internal/platformauth"
+	"github.com/vodlabs-io/recorder/internal/preview"
 	"github.com/vodlabs-io/recorder/internal/processing"
 	"github.com/vodlabs-io/recorder/internal/session"
 	"github.com/vodlabs-io/recorder/internal/sharing"
@@ -30,42 +31,44 @@ import (
 )
 
 type App struct {
-	k           *koanf.Koanf
-	cfgMu       sync.RWMutex // Guards the user-facing appCfg fields that config.set live-updates.
-	cfgFileMu   sync.Mutex   // Serializes rewrites of config.toml.
-	appCfg      vlconfig.AppConfig
-	log         *vllog.FileLogger
-	natsConn    *nats.Conn
-	natsServer  *server.Server // embedded NATS server
-	jsDataPath  string         // JetStream data directory path
-	natsKV      jetstream.KeyValue
-	store       *vlstate.Store // Authoritative per-streamer view docs
-	apiSvc      *vlapi.Service
-	procSvc     *processing.Service
-	encSvc      *encoding.Service    // Merge/re-encode job queue
-	streamerDB  *streamerdb.DB       // Per-streamer facts that outlive the daemon
-	vodIndex    *vodindex.Index      // Cached VOD Archive scans
-	ret         *retentionState      // Favorites, protection and automatic cleanup
-	vodReady    atomic.Bool          // vodIndex is set; the Web UI starts before it
-	revMu       sync.Mutex           // Guards the vods-rev coalescing fields below
-	revTimer    *time.Timer          // Armed to publish revPending when the window closes
-	revPending  int64                // Newest rev not yet published, 0 = none
-	revSentAt   time.Time            // When a rev was last published
-	thumbCache  *thumbcache.Cache    // VOD screenshots, kept off the archive volume
-	sheets      sheetFlight          // one contact sheet build per session
-	migrating   atomic.Bool          // a pass moving flat sidecars into previews/ is running
-	migrated    map[string]time.Time // folders that pass tried, by their DirMod then
-	cloudClient *cloud.Client
-	pages       *webpage.Resolver // finds what plays on pages no platform claims, on this machine
-	webSrv      *webui.Server     // Web UI listener, when [web] is enabled
-	mediaMu     sync.Mutex        // Guards localMedia
-	localMedia  *webui.LocalMedia // Desktop player's loopback listener, once asked for
-	sessionReg  *session.Registry
-	strFile     *vlconfig.StreamersFile         // streamers.toml
-	cookieStore *platformauth.Store             // Local, encrypted third-party platform logins
-	shareSvc    atomic.Pointer[sharing.Service] // Sharing, once started; nil if unavailable
-	errCh       chan error                      // Fatal error channel
-	diskRecheck chan chan []diskspace.Root      // Asks the disk monitor to sample now
+	k            *koanf.Koanf
+	cfgMu        sync.RWMutex // Guards the user-facing appCfg fields that config.set live-updates.
+	cfgFileMu    sync.Mutex   // Serializes rewrites of config.toml.
+	appCfg       vlconfig.AppConfig
+	log          *vllog.FileLogger
+	natsConn     *nats.Conn
+	natsServer   *server.Server // embedded NATS server
+	jsDataPath   string         // JetStream data directory path
+	natsKV       jetstream.KeyValue
+	store        *vlstate.Store // Authoritative per-streamer view docs
+	apiSvc       *vlapi.Service
+	procSvc      *processing.Service
+	encSvc       *encoding.Service    // Merge/re-encode job queue
+	streamerDB   *streamerdb.DB       // Per-streamer facts that outlive the daemon
+	vodIndex     *vodindex.Index      // Cached VOD Archive scans
+	ret          *retentionState      // Favorites, protection and automatic cleanup
+	vodReady     atomic.Bool          // vodIndex is set; the Web UI starts before it
+	revMu        sync.Mutex           // Guards the vods-rev coalescing fields below
+	revTimer     *time.Timer          // Armed to publish revPending when the window closes
+	revPending   int64                // Newest rev not yet published, 0 = none
+	revSentAt    time.Time            // When a rev was last published
+	thumbCache   *thumbcache.Cache    // VOD screenshots, kept off the archive volume
+	sheets       sheetFlight          // one contact sheet build per session
+	migrating    atomic.Bool          // a pass moving flat sidecars into previews/ is running
+	migrated     map[string]time.Time // folders that pass tried, by their DirMod then
+	cloudClient  *cloud.Client
+	pages        *webpage.Resolver // finds what plays on pages no platform claims, on this machine
+	webSrv       *webui.Server     // Web UI listener, when [web] is enabled
+	mediaMu      sync.Mutex        // Guards localMedia
+	localMedia   *webui.LocalMedia // Desktop player's loopback listener, once asked for
+	liveClipOnce sync.Once
+	liveClip     *preview.LiveClipper
+	sessionReg   *session.Registry
+	strFile      *vlconfig.StreamersFile         // streamers.toml
+	cookieStore  *platformauth.Store             // Local, encrypted third-party platform logins
+	shareSvc     atomic.Pointer[sharing.Service] // Sharing, once started; nil if unavailable
+	errCh        chan error                      // Fatal error channel
+	diskRecheck  chan chan []diskspace.Root      // Asks the disk monitor to sample now
 	// flushReports sends queued error reports; set by startErrorReports.
 	flushReports func()
 	// proxy is the saved proxy login, once read.

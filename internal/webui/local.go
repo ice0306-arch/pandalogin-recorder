@@ -30,6 +30,7 @@ func newMedia(files FileOpener, log *slog.Logger) *media {
 
 // routes adds the media routes to mux, each behind gate.
 func (m *media) routes(mux *http.ServeMux, gate func(http.HandlerFunc) http.HandlerFunc) {
+	mux.HandleFunc("GET /api/recording/preview.mp4", gate(m.handleLivePreview))
 	mux.HandleFunc("GET /api/vods/file", gate(m.handleVODFile))
 	mux.HandleFunc("HEAD /api/vods/file", gate(m.handleVODFile))
 	mux.HandleFunc("GET /api/vods/preview", gate(m.handleVODPreview))

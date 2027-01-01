@@ -44,6 +44,7 @@ type AccountDoc = {
 // A doc's existence is what gives a streamer a dashboard row; the daemon owns
 // all derivation (activity, one-shot visibility, effective options).
 type StreamerDoc = {
+  stopped_by_user?: boolean;
   schema: number;
   platform?: string;
   username?: string;
@@ -201,6 +202,7 @@ export class StreamerState {
         username: doc.username ?? "",
         displayName: doc.display_name || undefined,
         avatarUrl: (avatars && doc.avatar_url) || undefined,
+        stoppedByUser: doc.stopped_by_user ?? false,
         liveStatus: doc.status ?? "unknown",
         monitor: doc.monitor,
         record: doc.record,

@@ -46,5 +46,17 @@ func (a *App) cloudStreamerFuncs() vlapi.StreamerFuncs {
 		},
 		ForgetPage:        a.pages.Forget,
 		FinishInterrupted: a.sessionReg.FinishInterrupted,
+		StopCurrent:       a.sessionReg.StopCurrent,
+		ResumeCurrent: func(ctx context.Context, key streamer.StreamerKey) error {
+			if err := a.sessionReg.ResumeCurrent(ctx, key); err != nil {
+				return err
+			}
+			select {
+			case a.cloudClient.StatusReqPriCh <- streamer.StreamerRef{StreamerKey: key}:
+				return nil
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		},
 	}
 }
