@@ -225,6 +225,7 @@ func Init(
 	loginGroup.AddEndpoint("set_key", micro.HandlerFunc(vs.handleSetLoginKey))
 	// Error and bug reports. Local-only, like platformlogin.*.
 	reportsGroup := ms.AddGroup("reports")
+	reportsGroup.AddEndpoint("local_export", micro.HandlerFunc(vs.handleLocalDiagnostics))
 	reportsGroup.AddEndpoint("get", micro.HandlerFunc(vs.handleGetErrorReports))
 	reportsGroup.AddEndpoint("set", micro.HandlerFunc(vs.handleSetErrorReports))
 	reportsGroup.AddEndpoint("bug", micro.HandlerFunc(vs.handleSendBugReport))

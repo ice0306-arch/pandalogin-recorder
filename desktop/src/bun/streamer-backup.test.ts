@@ -82,3 +82,19 @@ test("missing source file is explained without changing registrations", async ()
     expect(f.messages[0]?.title).toBe("방송자 목록 작업 실패");
   } finally { await f.close(); }
 });
+
+test("diagnostic export saves the local report to the selected folder", async () => {
+  const f = await fixture();
+  try {
+    const session = { request: async (subject: string) => {
+      expect(subject).toBe("reports.local_export");
+      return { content: JSON.stringify({ personal_revision: 7, streamers: [{ platform: "soop", status: "restricted" }] }) };
+    } } as BackupSession;
+    await runStreamerBackup(session, f.ui, "streamer-backup-diagnostics");
+    const files = await readdir(f.dir);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toStartWith("PandaLogin-diagnostics-");
+    expect(await Bun.file(join(f.dir, files[0]!)).json()).toMatchObject({ personal_revision: 7 });
+    expect(f.messages[0]?.title).toBe("진단 로그 저장 완료");
+  } finally { await f.close(); }
+});

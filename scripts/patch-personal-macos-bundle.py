@@ -15,7 +15,7 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
-revision = 6
+revision = 7
 display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"

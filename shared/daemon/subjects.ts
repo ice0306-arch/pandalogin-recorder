@@ -82,6 +82,7 @@ export const Subjects = {
   platformLoginFollows: "platformlogin.follows",
   // Error and bug reports. Local-only: the user's answer, and their logs,
   // belong to this machine.
+  reportsLocalExport: "reports.local_export",
   reportsGet: "reports.get",
   reportsSet: "reports.set",
   reportsBug: "reports.bug",

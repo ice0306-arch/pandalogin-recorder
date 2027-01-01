@@ -17,6 +17,7 @@ let busy = false;
 export const streamerBackupMenu = {
   label: "방송자 목록",
   submenu: [
+    { label: "진단 로그 저장…", action: "streamer-backup-diagnostics" },
     { label: "백업 저장…", action: "streamer-backup-export" },
     { label: "백업 가져오기…", action: "streamer-backup-import" },
     { label: "원본 VODlabs 목록 가져오기…", action: "streamer-backup-original" },
@@ -28,6 +29,16 @@ export async function runStreamerBackup(session: BackupSession, ui: BackupUI, ac
   if (busy) return;
   busy = true;
   try {
+    if (action === "streamer-backup-diagnostics") {
+      const folders = await ui.openFileDialog({ startingFolder: ui.home, allowedFileTypes: "*", canChooseFiles: false, canChooseDirectory: true, allowsMultipleSelection: false });
+      if (!folders?.[0]) return;
+      const report = await session.request<{ content: string }>("reports.local_export", {}, 15000);
+      const path = `${folders[0]}/PandaLogin-diagnostics-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+      const fd = await import("node:fs/promises").then((fs) => fs.open(path, "wx", 0o600));
+      try { await fd.writeFile(report.content, "utf8"); await fd.sync(); } finally { await fd.close(); }
+      await ui.showMessageBox({ title: "진단 로그 저장 완료", message: "현재 방송 상태와 최근 로그를 저장했습니다.", detail: `${path}\n\n쿠키·로그인 토큰과 URL은 제거됩니다. 방송자 ID와 상태는 포함됩니다. 파일은 자동 전송되지 않습니다.` });
+      return;
+    }
     if (action === "streamer-backup-export") {
       const folders = await ui.openFileDialog({ startingFolder: ui.home, allowedFileTypes: "*", canChooseFiles: false, canChooseDirectory: true, allowsMultipleSelection: false });
       if (!folders?.[0]) return;
