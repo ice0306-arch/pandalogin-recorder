@@ -20,7 +20,7 @@ import { appStore } from "@/state/app-state"
 import { activityIndicator } from "./status"
 import { ArrowDown, TriangleAlert } from "lucide-react"
 
-import { activeJobPlatforms, visibleActiveJobs } from "./platform-jobs"
+import { activeJobPlatforms, visibleActiveJobs, cardPage, nextCardPage } from "./platform-jobs"
 
 // isWriting marks the states whose live stats are current; processing/moving
 // sessions retain their last flushed speed, which would inflate an aggregate.
@@ -303,8 +303,14 @@ export function JobCards({
   const [expanded, setExpanded] = useState(
     () => localStorage.getItem(EXPAND_KEY) !== "collapsed",
   )
+  const [page, setPage] = useState({ platform: platformFilter, index: 0 })
   const groups = activeJobPlatforms(streamers)
   const recording = visibleActiveJobs(streamers, platformFilter)
+  const cards = cardPage(recording, page.platform === platformFilter ? page.index : 0)
+  useEffect(() => {
+    setPage((previous) => previous.platform === platformFilter && previous.index === cards.index
+      ? previous : { platform: platformFilter, index: cards.index })
+  }, [platformFilter, cards.index])
   const total = groups.reduce((sum, group) => sum + group.count, 0)
   if (total === 0) return null
 
@@ -365,9 +371,22 @@ export function JobCards({
             </span>
           </AccordionTrigger>
           <AccordionContent>
+            {cards.count > 1 && (
+              <nav aria-label="녹화 카드 페이지" className="flex items-center justify-end gap-2 py-2">
+                <span aria-live="polite" className="text-xs text-muted-foreground tabular-nums">
+                  {cards.index + 1} / {cards.count}
+                </span>
+                <Button variant="outline" size="icon-sm" aria-label="이전 녹화 카드"
+                  title={cards.index === 0 ? "마지막 페이지로" : "이전 페이지"}
+                  onClick={() => setPage({ platform: platformFilter, index: nextCardPage(cards.index, cards.count, -1) })}>‹</Button>
+                <Button variant="outline" size="icon-sm" aria-label="다음 녹화 카드"
+                  title={cards.index === cards.count - 1 ? "처음 페이지로" : "다음 페이지"}
+                  onClick={() => setPage({ platform: platformFilter, index: nextCardPage(cards.index, cards.count, 1) })}>›</Button>
+              </nav>
+            )}
             {recording.length === 0 && <p className="py-4 text-muted-foreground">이 플랫폼에서 녹화·처리 중인 방송이 없습니다.</p>}
             <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,220px)]">
-              {recording.map((s) => (
+              {cards.items.map((s) => (
                 <JobCard
                   key={`${s.platform}/${s.username}`}
                   s={s}

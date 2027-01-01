@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { activeJobPlatforms, visibleActiveJobs } from "./platform-jobs"
+import { activeJobPlatforms, visibleActiveJobs, cardPage, nextCardPage } from "./platform-jobs"
 
 test("platform counts include active sessions only and support arbitrary platforms", () => {
   const jobs = [
@@ -25,4 +25,27 @@ test("all cards remain visible past ten and trouble keeps priority without mutat
   expect(visibleActiveJobs(jobs, "soop")).toHaveLength(14)
   expect(visibleActiveJobs(jobs, "soop")[0]?.id).toBe(26)
   expect(jobs).toEqual(original)
+})
+
+test("cards paginate in twelves without losing any active job", () => {
+  for (const size of [0, 1, 12, 13, 24, 25, 27]) {
+    const jobs = Array.from({ length: size }, (_, id) => ({ id }))
+    const count = Math.max(1, Math.ceil(size / 12))
+    const shown = []
+    for (let index = 0; index < count; index++) {
+      const page = cardPage(jobs, index)
+      expect(page.items.length).toBeLessThanOrEqual(12)
+      shown.push(...page.items)
+    }
+    expect(shown).toEqual(jobs)
+    expect(nextCardPage(count - 1, count, 1)).toBe(0)
+    expect(nextCardPage(0, count, -1)).toBe(count - 1)
+  }
+})
+
+test("shrinking lists and invalid page indices clamp safely", () => {
+  expect(cardPage([1], 5).index).toBe(0)
+  expect(cardPage([1], -1).index).toBe(0)
+  expect(cardPage([1], Number.NaN).index).toBe(0)
+  expect(cardPage(Array.from({ length: 13 }), 9).index).toBe(1)
 })

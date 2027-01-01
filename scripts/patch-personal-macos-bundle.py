@@ -15,7 +15,7 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
-revision = 7
+revision = 8
 display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"
@@ -87,12 +87,11 @@ with plist_path.open("rb") as f:
 info.update(CFBundleExecutable="PandaLoginLauncher", CFBundleIdentifier="local.pandalogin.recorder",
             CFBundleName="PandaLogin Recorder", CFBundleDisplayName=display_name,
             CFBundleVersion=f"44.{revision}", LSMinimumSystemVersion="14.0")
-# A generic macOS application icon distinguishes this personal build from the
-# official app. No official branding is used as its install icon.
-info.pop("CFBundleIconFile", None)
+# Original personal-build artwork, independent of upstream branding.
+info["CFBundleIconFile"] = "AppIcon.icns"
 with plist_path.open("wb") as f:
     plistlib.dump(info, f)
-(resources / "AppIcon.icns").unlink(missing_ok=True)
+(resources / "AppIcon.icns").write_bytes((root / "desktop/assets/pandalogin-icon.icns").read_bytes())
 html_path = resources / "app/views/mainview/index.html"
 html_path.write_text(html_path.read_text().replace("VodLabs Recorder", "PandaLogin Recorder"))
 for name in ["PANDA-LOGIN-README.ko.md", "PANDA-LOGIN-VALIDATION.md"]:

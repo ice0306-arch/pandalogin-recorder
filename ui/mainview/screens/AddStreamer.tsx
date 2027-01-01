@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type ReactElement } from "react"
+import { PlatformVisibilityOptions, usePersonalAddPlatforms } from "@/components/add-platform-options"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -49,11 +50,13 @@ export function AddStreamer({
   // Streamer added while filtered to a Tag stays in view.
   defaultTags?: string[]
 }) {
-  const platforms = appStore((s) => s.platforms)
+  const allPlatforms = appStore((s) => s.platforms)
+  const platformPrefs = usePersonalAddPlatforms(allPlatforms)
+  const platforms = platformPrefs.platforms
   const addRequested = appStore((s) => s.addStreamerRequested)
   const { supported: tagsSupported } = useTags()
   const [tags, setTags] = useState<string[]>([])
-  const canImport = platforms.some((p) => p.follows != null)
+  const canImport = allPlatforms.some((p) => p.follows != null)
 
   const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<AddMode>("url")
@@ -100,7 +103,7 @@ export function AddStreamer({
 
   function reset() {
     setMode("url")
-    setPlatform(platforms[0]?.name ?? "")
+    setPlatform(platforms.find((p) => !platformNoMonitor(p.name))?.name ?? "")
     setUsername("")
     setUrl("")
     setMonitor(true)
@@ -148,7 +151,7 @@ export function AddStreamer({
       ref = { url: u }
     } else {
       const user = username.trim()
-      if (!platform || !user) {
+      if (!platform || !user || !platforms.some((p) => p.name === platform)) {
         setError("Platform and username are required.")
         return
       }
@@ -248,6 +251,7 @@ export function AddStreamer({
               viewport-capped dialog height; header and footer stay fixed. The
               -mx/px pair keeps the scroll edge clear of input focus rings. */}
           <div className="-mx-1 min-h-0 flex-1 space-y-5 overflow-y-auto px-1 py-2">
+            <PlatformVisibilityOptions allPlatforms={allPlatforms} {...platformPrefs} />
             {/* Identity fields are tab-specific; the options below apply to both
                 of the tabs that name one streamer. */}
             <TabsContent value="url">
@@ -278,7 +282,7 @@ export function AddStreamer({
                     items={platforms
                       .filter((p) => !platformNoMonitor(p.name))
                       .map((p) => p.name)}
-                    value={platform || null}
+                    value={platforms.some((p) => p.name === platform) ? platform : null}
                     onValueChange={(value) => setPlatform(value ?? "")}
                     itemToStringLabel={platformDisplayName}
                   >
@@ -412,7 +416,9 @@ function ImportChoices({
   onChoose: (platform: string) => void
   onAccounts: () => void
 }) {
-  const platforms = appStore((s) => s.platforms)
+  const allPlatforms = appStore((s) => s.platforms)
+  const platformPrefs = usePersonalAddPlatforms(allPlatforms)
+  const platforms = platformPrefs.platforms
   const accounts = appStore((s) => s.accounts)
   const choices = platforms
     .filter((p) => p.follows != null)

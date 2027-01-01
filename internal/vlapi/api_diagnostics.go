@@ -72,7 +72,7 @@ func (s *Service) handleLocalDiagnostics(req micro.Request) {
 		Streamers        []entry   `json:"streamers"`
 		Logs             []logFile `json:"logs"`
 		Notice           string    `json:"notice"`
-	}{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Version: version.Version, Commit: version.Commit, OS: runtime.GOOS, Arch: runtime.GOARCH, PersonalRevision: 7, Notice: "Recent log tails only; credential-bearing lines and URLs removed. This file remains local until you share it."}
+	}{GeneratedAt: time.Now().UTC().Format(time.RFC3339), Version: version.Version, Commit: version.Commit, OS: runtime.GOOS, Arch: runtime.GOARCH, PersonalRevision: 8, Notice: "Recent log tails only; credential-bearing lines and URLs removed. This file remains local until you share it."}
 	for _, platform := range []string{"soop", "pandalive"} {
 		a := account{Platform: platform}
 		if s.cookies != nil {

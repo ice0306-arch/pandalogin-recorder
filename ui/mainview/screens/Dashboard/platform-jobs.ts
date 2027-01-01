@@ -18,3 +18,15 @@ export function visibleActiveJobs<T extends Job>(streamers: readonly T[], platfo
     (platform === "all" || s.platform === platform))
     .sort((a, b) => priorities[a.activity]! - priorities[b.activity]!)
 }
+
+export const JOB_CARD_PAGE_SIZE = 12
+
+export function cardPage<T>(items: readonly T[], requestedPage: number) {
+  const count = Math.max(1, Math.ceil(items.length / JOB_CARD_PAGE_SIZE))
+  const index = Math.min(count - 1, Math.max(0, Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 0))
+  return { index, count, items: items.slice(index * JOB_CARD_PAGE_SIZE, (index + 1) * JOB_CARD_PAGE_SIZE) }
+}
+
+export function nextCardPage(index: number, count: number, direction: -1 | 1) {
+  return count > 1 ? (index + direction + count) % count : 0
+}

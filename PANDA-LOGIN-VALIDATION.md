@@ -62,3 +62,7 @@ Regression tests cover unrelated SOOP subscriptions, legacy URL resolution, unre
 ## v7 진단 로그
 
 SOOP 조회 경로는 v6과 같습니다. 파일 로그 환경 변수 적용, 로컬 진단 API의 상태 화이트리스트·로그 크기 제한·쿠키/인증/비밀번호/URL 제거, 앱 폴더 선택 후 진단 JSON 저장 흐름을 테스트합니다. 진단 파일은 네트워크로 전송하지 않습니다. 실제 맥 메뉴 실행은 미검증입니다.
+
+## v8 UI와 아이콘
+
+12개 페이지 분할·첫/마지막 순환·플랫폼 변경 시 페이지 초기화·항목 감소 시 페이지 보정·전체 통계 유지를 테스트했습니다. 플랫폼 표시 선택 저장/재시작/동시 대화상자 동기화, 숨긴 플랫폼의 오등록 방지, 저장소 비활성화 처리도 확인합니다. 공유 UI 프로덕션 빌드와 실제 배포 JS 번들의 계약 검사(`node scripts/test-personal-ui.cjs APP_PATH`)를 실행합니다. 개인 아이콘은 생성한 PNG에서 macOS ICNS로 변환해 번들 메타데이터와 리소스에 포함합니다. 실제 macOS Finder/Dock 표시와 네이티브 UI 실행은 이 Linux 환경에서 검증하지 못했습니다.
