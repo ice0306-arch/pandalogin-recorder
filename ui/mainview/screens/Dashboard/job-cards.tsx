@@ -20,34 +20,7 @@ import { appStore } from "@/state/app-state"
 import { activityIndicator } from "./status"
 import { ArrowDown, TriangleAlert } from "lucide-react"
 
-// hasCard is true for streamers whose session is actively writing data
-// (including the transient "lagging" state), interrupted and waiting to
-// resume, post-processing a finished recording (convert/concat), or moving the
-// finished VOD to its destination. These are the ones surfaced as cards.
-function hasCard(s: StreamerView): boolean {
-  return (
-    s.activity === "recording" ||
-    s.activity === "lagging" ||
-    s.activity === "interrupted" ||
-    s.activity === "processing" ||
-    s.activity === "moving" ||
-    s.activity === "moving_retrying"
-  )
-}
-
-// Problem states sort first so trouble is top-left the moment the grid is
-// expanded (the grid counterpart of the strip's anomaly alert); healthy
-// recordings next; post-recording busywork trails. Ties keep streamer-list
-// order (Array.sort is stable).
-const CARD_PRIORITY: Record<string, number> = {
-  lagging: 0,
-  interrupted: 1,
-  moving_retrying: 2,
-  paused: 3,
-  recording: 4,
-  processing: 5,
-  moving: 6,
-}
+import { activeJobPlatforms, visibleActiveJobs } from "./platform-jobs"
 
 // isWriting marks the states whose live stats are current; processing/moving
 // sessions retain their last flushed speed, which would inflate an aggregate.
@@ -317,19 +290,23 @@ function JobCard({
 export function JobCards({
   streamers,
   usernameFilter,
+  platformFilter,
+  onPlatformChange,
   onUsernameClick,
 }: {
   streamers: StreamerView[]
   usernameFilter: string
+  platformFilter: string
+  onPlatformChange: (platform: string) => void
   onUsernameClick: (username: string, platform: string) => void
 }) {
   const [expanded, setExpanded] = useState(
     () => localStorage.getItem(EXPAND_KEY) !== "collapsed",
   )
-  const recording = streamers
-    .filter(hasCard)
-    .sort((a, b) => (CARD_PRIORITY[a.activity] ?? 9) - (CARD_PRIORITY[b.activity] ?? 9))
-  if (recording.length === 0) return null
+  const groups = activeJobPlatforms(streamers)
+  const recording = visibleActiveJobs(streamers, platformFilter)
+  const total = groups.reduce((sum, group) => sum + group.count, 0)
+  if (total === 0) return null
 
   const writingIds = recording
     .filter(isWriting)
@@ -343,59 +320,71 @@ export function JobCards({
   ).length
 
   return (
-    <Accordion
-      value={expanded ? ["recordings"] : []}
-      onValueChange={(value) => {
-        const open = value.length > 0
-        setExpanded(open)
-        localStorage.setItem(EXPAND_KEY, open ? "expanded" : "collapsed")
-      }}
-    >
-      <AccordionItem value="recordings">
-        <AccordionTrigger className="hover:no-underline">
-          <span className="flex items-center gap-2.5">
-            <span className="group-hover/accordion-trigger:underline">
-              Active Jobs
-            </span>
-            <Badge variant="secondary" className="tabular-nums">
-              {recording.length}
-            </Badge>
-            {writingIds.length > 0 && <TotalSpeed ids={writingIds} />}
-            {/* Anomaly alert: only rendered when something needs attention,
-                so its mere presence is the signal. */}
-            {(laggingCount > 0 || interruptedCount > 0 || retryingCount > 0) && (
-              <span className="flex items-center gap-1 text-xs font-medium text-amber-500">
-                <TriangleAlert className="size-3.5" />
-                {[
-                  laggingCount > 0 && `${laggingCount} lagging`,
-                  interruptedCount > 0 && `${interruptedCount} interrupted`,
-                  retryingCount > 0 && `${retryingCount} move retrying`,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+    <div>
+      <div role="group" aria-label="녹화 카드 플랫폼" className="flex flex-wrap items-center gap-2 py-4">
+        {[{ platform: "all", count: total }, ...groups].map(({ platform, count }) => (
+          <Button key={platform} size="sm" variant={platformFilter === platform ? "secondary" : "outline"}
+            aria-pressed={platformFilter === platform} onClick={() => onPlatformChange(platform)}>
+            {platform === "all" ? "전체" : platform === "pandalive" ? "팬더티비" : platformDisplayName(platform)}
+            <Badge variant="secondary" className="tabular-nums">{count}</Badge>
+          </Button>
+        ))}
+      </div>
+      <Accordion
+        value={expanded ? ["recordings"] : []}
+        onValueChange={(value) => {
+          const open = value.length > 0
+          setExpanded(open)
+          localStorage.setItem(EXPAND_KEY, open ? "expanded" : "collapsed")
+        }}
+      >
+        <AccordionItem value="recordings">
+          <AccordionTrigger className="hover:no-underline">
+            <span className="flex items-center gap-2.5">
+              <span className="group-hover/accordion-trigger:underline">
+                녹화·처리 중
               </span>
-            )}
-          </span>
-        </AccordionTrigger>
-        <AccordionContent>
-          <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,220px)]">
-            {recording.map((s) => (
-              <JobCard
-                key={`${s.platform}/${s.username}`}
-                s={s}
-                // Matched the way the table matches it — case-insensitively —
-                // so a card counts as filtered whenever its own username is
-                // what narrowed the table.
-                filtering={
-                  usernameFilter.toLowerCase() === s.username.toLowerCase()
-                }
-                onUsernameClick={onUsernameClick}
-              />
-            ))}
-          </div>
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+              <Badge variant="secondary" className="tabular-nums">
+                {recording.length}
+              </Badge>
+              {writingIds.length > 0 && <TotalSpeed ids={writingIds} />}
+              {/* Anomaly alert: only rendered when something needs attention,
+                  so its mere presence is the signal. */}
+              {(laggingCount > 0 || interruptedCount > 0 || retryingCount > 0) && (
+                <span className="flex items-center gap-1 text-xs font-medium text-amber-500">
+                  <TriangleAlert className="size-3.5" />
+                  {[
+                    laggingCount > 0 && `${laggingCount} lagging`,
+                    interruptedCount > 0 && `${interruptedCount} interrupted`,
+                    retryingCount > 0 && `${retryingCount} move retrying`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
+            </span>
+          </AccordionTrigger>
+          <AccordionContent>
+            {recording.length === 0 && <p className="py-4 text-muted-foreground">이 플랫폼에서 녹화·처리 중인 방송이 없습니다.</p>}
+            <div className="grid gap-2.5 grid-cols-[repeat(auto-fill,220px)]">
+              {recording.map((s) => (
+                <JobCard
+                  key={`${s.platform}/${s.username}`}
+                  s={s}
+                  // Matched the way the table matches it — case-insensitively —
+                  // so a card counts as filtered whenever its own username is
+                  // what narrowed the table.
+                  filtering={
+                    usernameFilter.toLowerCase() === s.username.toLowerCase()
+                  }
+                  onUsernameClick={onUsernameClick}
+                />
+              ))}
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    </div>
   )
 }
 

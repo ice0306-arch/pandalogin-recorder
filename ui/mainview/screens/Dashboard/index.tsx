@@ -505,6 +505,8 @@ function Dashboard() {
             <JobCards
               streamers={streamerList}
               usernameFilter={usernameFilter}
+              platformFilter={platformFilter}
+              onPlatformChange={(platform) => applyFilter("platform", platform === "all" ? undefined : platform)}
               onUsernameClick={jumpToUsername}
             />
             <div className="flex flex-wrap items-center gap-2 py-4">

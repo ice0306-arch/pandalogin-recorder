@@ -15,7 +15,7 @@ import sys
 app = pathlib.Path(sys.argv[1]).resolve()
 bun = sys.argv[2]
 root = pathlib.Path(__file__).resolve().parent.parent
-revision = 4
+revision = 5
 display_name = f"PandaLogin Recorder v{revision}"
 resources = app / "Contents/Resources"
 version_path = resources / "version.json"
@@ -98,3 +98,5 @@ html_path.write_text(html_path.read_text().replace("VodLabs Recorder", "PandaLog
 for name in ["PANDA-LOGIN-README.ko.md", "PANDA-LOGIN-VALIDATION.md"]:
     (resources / "app" / name).write_bytes((root / name).read_bytes())
 print("Applied verified PandaLive login changes to", app)
+
+subprocess.run([sys.executable, str(root / "scripts/patch-personal-dashboard.py"), str(app), bun], check=True)
