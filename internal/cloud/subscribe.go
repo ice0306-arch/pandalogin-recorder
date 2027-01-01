@@ -162,7 +162,10 @@ func (c *Client) subscribe(ctx context.Context, strIDs streamer.StreamerRefs) (s
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return nil, nil, fmt.Errorf("failed to parse response: %w", err)
 	}
-	accepted := requestedSubscriptions(strIDs, result.StreamerIDs)
+	accepted, err := c.recoverSOOPSubscriptions(strIDs, result.StreamerIDs)
+	if err != nil {
+		return nil, nil, err
+	}
 	if len(accepted) != len(result.StreamerIDs) {
 		log.Warn("Ignored subscription entries not requested by this profile", "count", len(result.StreamerIDs)-len(accepted))
 	}

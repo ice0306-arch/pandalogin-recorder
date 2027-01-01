@@ -131,3 +131,42 @@ func TestRecoveryBackupFailureDoesNotChangeList(t *testing.T) {
 		t.Fatal("failed import changed the file")
 	}
 }
+
+func TestSOOPRestorePreservesOriginalOptionsAndExistingPanda(t *testing.T) {
+	sf, _ := backupFile(t, "[streamers]\npandalive=['mine']\nsoop=['existing']\n[[rules]]\nsoop=['existing']\nrecord=false\n")
+	result, err := sf.ImportSOOPBackup(`[streamers]
+soop=['existing','live','off']
+pandalive=['unwanted']
+[[rules]]
+soop=['live']
+record=true
+variant='540p'
+[[rules]]
+soop=['off']
+record=false
+[[tags]]
+name='SOOP 목록'
+soop=['live']
+`)
+	if err != nil || result.Added != 2 || result.Skipped != 1 {
+		t.Fatalf("restore: %+v %v", result, err)
+	}
+	id := func(p, n string) streamer.StreamerRef {
+		return streamer.StreamerRef{StreamerKey: streamer.StreamerKey{Platform: p, Username: n}}
+	}
+	if !sf.AllIDs().Contains(id("pandalive", "mine")) || sf.AllIDs().Contains(id("pandalive", "unwanted")) {
+		t.Fatal("Panda registrations changed")
+	}
+	live := sf.OptionsFor(id("soop", "live"))
+	off := sf.OptionsFor(id("soop", "off"))
+	existing := sf.OptionsFor(id("soop", "existing"))
+	if !live.Record || !live.Monitor || live.Variant != "540p" || off.Record || existing.Record {
+		t.Fatalf("options changed: %+v %+v %+v", live, off, existing)
+	}
+	if len(sf.TagsFor(id("soop", "live").StreamerKey)) != 1 {
+		t.Fatal("SOOP tag lost")
+	}
+	if _, err := os.Stat(result.BackupPath); err != nil {
+		t.Fatal("missing recovery copy")
+	}
+}

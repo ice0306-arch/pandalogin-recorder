@@ -163,6 +163,8 @@ func (a *App) start(ctx context.Context) (err error) {
 		return fmt.Errorf("failed to load streamers: %w", err)
 	}
 
+	a.restorePersonalSOOP()
+
 	// Hosts that refuse Go's TLS handshake are reached over a browser's.
 	httpClient := &http.Client{Timeout: 10 * time.Second, Transport: browsertls.Wrap(nil)}
 

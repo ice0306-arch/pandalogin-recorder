@@ -2,12 +2,14 @@ package cloud
 
 import (
 	"context"
+	"fmt"
+	tomlv2 "github.com/pelletier/go-toml/v2"
 
 	"github.com/vodlabs-io/recorder/internal/streamer"
 )
 
-// requestedSubscriptions rejects unrelated entries in a server response before
-// they can become this profile's subscriptions or visible streamer documents.
+// requestedSubscriptions also restores SOOP subscriptions belonging to the
+// existing cloud identity, which this personal app now manages alongside PandaLive.
 // A legacy URL may be resolved to a key, but must carry the URL we asked about.
 func requestedSubscriptions(requested, returned streamer.StreamerRefs) streamer.StreamerRefs {
 	var accepted streamer.StreamerRefs
@@ -15,7 +17,7 @@ func requestedSubscriptions(requested, returned streamer.StreamerRefs) streamer.
 		if !got.StreamerKey.Valid() {
 			continue
 		}
-		wanted := requested.Contains(got)
+		wanted := requested.Contains(got) || got.Platform == "soop"
 		if !wanted && got.URL != "" {
 			for _, req := range requested {
 				if req.URL != "" && req.URL == got.URL {
@@ -45,4 +47,31 @@ func (c *Client) acceptsCloudStatus(id streamer.StreamerRef) bool {
 	// A recording that was already active still needs its end-of-stream
 	// updates while removal or a replacement subscription is pending.
 	return c.recording(id.StreamerKey) || (c.IsSubscribed(id) && !c.isDropped(id))
+}
+
+// recoverSOOPSubscriptions persists returned SOOP registrations before their
+// view documents are created. A locally removed entry stays removed.
+func (c *Client) recoverSOOPSubscriptions(requested, returned streamer.StreamerRefs) (streamer.StreamerRefs, error) {
+	accepted := requestedSubscriptions(requested, returned)
+	kept := make(streamer.StreamerRefs, 0, len(accepted))
+	var names []string
+	for _, id := range accepted {
+		if c.isDropped(id) {
+			continue
+		}
+		kept = append(kept, id)
+		if id.Platform == "soop" && !requested.Contains(id) {
+			names = append(names, id.Username)
+		}
+	}
+	if len(names) > 0 {
+		data, err := tomlv2.Marshal(map[string]any{"streamers": map[string]any{"soop": names}})
+		if err != nil {
+			return nil, err
+		}
+		if _, err := c.streamersFile.ImportSOOPBackup(string(data)); err != nil {
+			return nil, fmt.Errorf("restore SOOP registrations: %w", err)
+		}
+	}
+	return kept, nil
 }

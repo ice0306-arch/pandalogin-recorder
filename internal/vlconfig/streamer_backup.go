@@ -100,6 +100,41 @@ func parseStreamerBackup(data []byte) (*StreamersFile, error) {
 // but start as monitored, recording-off entries rather than ephemeral one-shots.
 // preview parses/counts only; applying makes a private recovery copy first.
 func (sf *StreamersFile) ImportBackup(content string, preview bool) (StreamerImportResult, error) {
+	return sf.importBackup(content, preview, true)
+}
+
+// ImportSOOPBackup restores only SOOP registrations, preserving their saved
+// recording options. Existing local registrations always win.
+func (sf *StreamersFile) ImportSOOPBackup(content string) (StreamerImportResult, error) {
+	incoming, err := parseStreamerBackup([]byte(content))
+	if err != nil {
+		return StreamerImportResult{}, err
+	}
+	filtered := &StreamersFile{tags: incoming.tags}
+	for _, id := range incoming.AllIDs() {
+		if id.Platform == "soop" {
+			filtered.listed = append(filtered.listed, id)
+		}
+	}
+	for _, r := range incoming.rules {
+		rule := streamerRule{RuleOptions: r.RuleOptions}
+		for _, id := range r.ids() {
+			if id.Platform == "soop" {
+				_ = rule.addID(id)
+			}
+		}
+		if !rule.isEmpty() {
+			filtered.rules = append(filtered.rules, rule)
+		}
+	}
+	data, err := filtered.encodeLocked()
+	if err != nil {
+		return StreamerImportResult{}, err
+	}
+	return sf.importBackup(string(data), false, false)
+}
+
+func (sf *StreamersFile) importBackup(content string, preview, pauseNew bool) (StreamerImportResult, error) {
 	incoming, err := parseStreamerBackup([]byte(content))
 	if err != nil {
 		return StreamerImportResult{}, err
@@ -165,7 +200,10 @@ func (sf *StreamersFile) ImportBackup(content string, preview bool) (StreamerImp
 	}
 	sortTags(merged.tags)
 	record, monitor := false, true
-	paused := streamerRule{RuleOptions: RuleOptions{Record: &record, Monitor: &monitor}}
+	paused := streamerRule{RuleOptions: RuleOptions{Monitor: &monitor}}
+	if pauseNew {
+		paused.Record = &record
+	}
 	for _, id := range added {
 		_ = paused.addID(id)
 	}

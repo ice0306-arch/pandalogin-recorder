@@ -22,6 +22,7 @@ func main() {
 	}
 	macOS := filepath.Dir(exe)
 	env := map[string]string{
+		"VLREC_RESTORE_SOOP":     "1",
 		"VLREC_CONFIG_DIR":       filepath.Join(home, "Library", "Application Support", "PandaLogin Personal", "config"),
 		"VLREC_CACHE_DIR":        filepath.Join(home, "Library", "Caches", "PandaLogin Personal"),
 		"VLREC_DAEMON_PORT":      "14222",
