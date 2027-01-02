@@ -7,16 +7,16 @@ const priorities: Record<string, number> = {
 export function activeJobPlatforms(streamers: readonly Job[]) {
   const counts = new Map<string, number>()
   for (const s of streamers) {
-    if (s.platform && (s.stoppedByUser || Object.hasOwn(priorities, s.activity))) {
+    if (s.platform && Object.prototype.hasOwnProperty.call(priorities, s.activity)) {
       counts.set(s.platform, (counts.get(s.platform) ?? 0) + 1)
     }
   }
   return [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([platform, count]) => ({ platform, count }))
 }
 export function visibleActiveJobs<T extends Job>(streamers: readonly T[], platform: string) {
-  return streamers.filter((s) => (s.stoppedByUser || Object.hasOwn(priorities, s.activity)) &&
+  return streamers.filter((s) => Object.prototype.hasOwnProperty.call(priorities, s.activity) &&
     (platform === "all" || s.platform === platform))
-    .sort((a, b) => (a.stoppedByUser ? 4 : priorities[a.activity]!) - (b.stoppedByUser ? 4 : priorities[b.activity]!))
+    .sort((a, b) => priorities[a.activity]! - priorities[b.activity]!)
 }
 
 export const JOB_CARD_PAGE_SIZE = 12

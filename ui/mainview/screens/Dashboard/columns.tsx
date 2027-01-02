@@ -30,6 +30,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { ResumeRecordingButton } from "@/components/recording-card-controls"
 import { Checkbox } from "@/components/ui/checkbox"
 import { TagChip } from "@/components/tags/tag-chip"
 import { Switch } from "@/components/ui/switch"
@@ -410,16 +411,18 @@ export function buildColumns({
               {s.avatarUrl && <AvatarImage src={s.avatarUrl} alt={label} />}
               <AvatarFallback>{streamerInitials(label)}</AvatarFallback>
             </Avatar>
-            {/* bdi keeps an RTL name from reordering the columns drawn after
-                it; title exposes the stable id the label replaced. */}
-            <bdi
-              className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${
-                !s.record ? "text-muted-foreground" : ""
-              }`}
-              title={label === s.username ? undefined : s.username}
-            >
-              {label}
-            </bdi>
+            <div className="min-w-0">
+              <bdi
+                className={`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${
+                  !s.record ? "text-muted-foreground" : ""
+                }`}
+                title={label === s.username ? undefined : s.username}
+              >
+                {label}
+              </bdi>
+              {label !== s.username && <p className="truncate text-xs text-muted-foreground" title={s.username}>ID: <bdi>{s.username}</bdi></p>}
+            </div>
+            <ResumeRecordingButton s={s} disabled={disabled} />
             <RowTags tags={s.tags} onTagClick={onTagClick} />
           </div>
         )

@@ -226,6 +226,9 @@ function JobCard({
           >
             <bdi>{label}</bdi>
           </button>
+          <p className="truncate text-xs text-muted-foreground" title={s.username}>
+            ID: <bdi>{s.username}</bdi>
+          </p>
           <p className="truncate text-xs text-muted-foreground">
             {platformDisplayName(s.platform)}
           </p>
@@ -351,7 +354,7 @@ export function JobCards({
           <AccordionTrigger className="hover:no-underline">
             <span className="flex items-center gap-2.5">
               <span className="group-hover/accordion-trigger:underline">
-                녹화·처리 / 중지
+                녹화·처리 중
               </span>
               <Badge variant="secondary" className="tabular-nums">
                 {recording.length}

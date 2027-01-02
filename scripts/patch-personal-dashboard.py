@@ -74,15 +74,24 @@ controls = compile_ts(control_source, 'tsx')
 controls = re.sub(r'\bjsx_[a-zA-Z0-9_]+', 'X.jsx', controls)
 controls = re.sub(r'\bjsxs_[a-zA-Z0-9_]+', 'X.jsxs', controls)
 controls = re.sub(r'\bFragment_[a-zA-Z0-9_]+', 'X.Fragment', controls)
-control_bundle = ('var RecordingCardControls=(()=>{'
+control_bundle = ('var {RecordingCardControls,ResumeRecordingButton}=(()=>{'
     'const useState=z.useState,useEffect=z.useEffect,useRef=z.useRef,Button=Z,createPortal=ul.createPortal,getDaemonClient=y;'
-    + preview_helpers + controls + 'return RecordingCardControls;})();')
+    + preview_helpers + controls + 'return {RecordingCardControls,ResumeRecordingButton};})();')
 assert s.count('function K8({s:e,filtering:t,onUsernameClick:n})') == 1
 s = s.replace('function K8({s:e,filtering:t,onUsernameClick:n})',
     control_bundle + 'function K8(props){return X.jsx(RecordingCardControls,{s:props.s,children:X.jsx(PersonalOriginalJobCard,props)})}'
     + 'function PersonalOriginalJobCard({s:e,filtering:t,onUsernameClick:n})')
 assert s.count('frozen:o||s||c||u') == 1
 s = s.replace('frozen:o||s||c||u', 'frozen:o||s||c||u||e.stoppedByUser')
+
+# Keep the stable platform username visible beside a broadcaster's nickname.
+old = 'X.jsx(`p`,{className:`truncate text-xs text-muted-foreground`,children:wT(e.platform)})'
+assert s.count(old) == 1
+s = s.replace(old, 'X.jsxs(X.Fragment,{children:[X.jsxs(`p`,{className:`truncate text-xs text-muted-foreground`,title:e.username,children:[`ID: `,X.jsx(`bdi`,{children:e.username})]}),' + old + ']})')
+old = 'cell:({row:e})=>{let t=e.original,n=jf(t);return X.jsxs(`div`,{className:`flex items-center gap-2`,children:[X.jsxs(ck,{className:t.record?``:`opacity-40`,children:[t.avatarUrl&&X.jsx(lk,{src:t.avatarUrl,alt:n}),X.jsx(uk,{children:Mf(n)})]}),X.jsx(`bdi`,{className:`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${t.record?``:`text-muted-foreground`}`,title:n===t.username?void 0:t.username,children:n}),X.jsx(Jb,{tags:t.tags,onTagClick:i})]})}'
+assert s.count(old) == 1, 'unexpected broadcaster identity cell'
+new = 'cell:({row:_personalRow})=>{let t=_personalRow.original,n=jf(t);return X.jsxs(`div`,{className:`flex items-center gap-2`,children:[X.jsxs(ck,{className:t.record?``:`opacity-40`,children:[t.avatarUrl&&X.jsx(lk,{src:t.avatarUrl,alt:n}),X.jsx(uk,{children:Mf(n)})]}),X.jsxs(`div`,{className:`min-w-0`,children:[X.jsx(`bdi`,{className:`block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${t.record?``:`text-muted-foreground`}`,title:n===t.username?void 0:t.username,children:n}),n!==t.username&&X.jsxs(`p`,{className:`truncate text-xs text-muted-foreground`,title:t.username,children:[`ID: `,X.jsx(`bdi`,{children:t.username})]})]}),X.jsx(ResumeRecordingButton,{s:t,disabled:e}),X.jsx(Jb,{tags:t.tags,onTagClick:i})]})}'
+s = s.replace(old, new)
 start_media = s.index('function S(e){let t=t=>new URL(t,e);')
 end_media = s.index('var C=new Set', start_media)
 urls = (root / 'ui/mainview/lib/daemon/media-urls.ts').read_text()

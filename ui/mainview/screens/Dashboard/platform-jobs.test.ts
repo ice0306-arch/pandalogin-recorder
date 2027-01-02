@@ -50,8 +50,12 @@ test("shrinking lists and invalid page indices clamp safely", () => {
   expect(cardPage(Array.from({ length: 13 }), 9).index).toBe(1)
 })
 
-test("manually stopped cards remain available for immediate resume", () => {
- const jobs=[{platform:"soop",activity:"monitoring",stoppedByUser:true}]
- expect(visibleActiveJobs(jobs,"all")).toEqual(jobs)
- expect(activeJobPlatforms(jobs)).toEqual([{platform:"soop",count:1}])
+test("stopped cards leave the active strip after actual processing finishes", () => {
+ const jobs=[
+  {platform:"soop",activity:"monitoring",stoppedByUser:true},
+  {platform:"pandalive",activity:"processing",stoppedByUser:true},
+  {platform:"soop",activity:"moving",stoppedByUser:true},
+ ]
+ expect(visibleActiveJobs(jobs,"all")).toEqual([jobs[1]!,jobs[2]!])
+ expect(activeJobPlatforms(jobs)).toEqual([{platform:"pandalive",count:1},{platform:"soop",count:1}])
 })
