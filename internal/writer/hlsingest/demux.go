@@ -16,6 +16,8 @@ import (
 	"math"
 	"sync"
 	"time"
+
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 )
 
 // maxPendingVideo is how many video segments may wait for the audio covering
@@ -332,7 +334,7 @@ func (m *demuxMerger) drain(final bool) error {
 				}
 				frag, err := retrackFragments(a.body, m.audioID)
 				if err != nil {
-					m.logger.Warn("Dropping an unreadable audio segment", "error", err, "segment_url", a.seg.URI)
+					m.logger.Warn("Dropping an unreadable audio segment", "error", err, "segment_host", logsafe.Host(a.seg.URI))
 					continue
 				}
 				body = append(body, frag...)

@@ -27,6 +27,8 @@ package hlsingest
 import (
 	"regexp"
 	"strconv"
+
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 )
 
 // Standard MPEG-TS values, declared here rather than shared so that this file
@@ -166,13 +168,13 @@ func (o *ingest) unmaskBigoSegment(body []byte, segmentURL string) {
 	case bigoUnmaskDone:
 		if !o.bigo.unmaskLogged {
 			o.bigo.unmaskLogged = true
-			o.logger.Info("Unmasking BIGO web-protected segments", "seed", o.bigo.seed)
+			o.logger.Info("Unmasking BIGO web-protected segments")
 		}
 	case bigoUnmaskFailed:
 		if !o.bigo.unmaskFailLogged {
 			o.bigo.unmaskFailLogged = true
 			o.logger.Warn("BIGO web-protected segment did not unmask; recording may lack video",
-				"seed", o.bigo.seed, "segment_url", segmentURL, "bytes", len(body))
+				"segment_host", logsafe.Host(segmentURL), "bytes", len(body))
 		}
 	}
 }

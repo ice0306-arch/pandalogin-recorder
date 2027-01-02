@@ -82,7 +82,7 @@ func TestHandlerReportsErrorsOnlyWhenOn(t *testing.T) {
 	if ev.User.IPAddress != "{{auto}}" {
 		t.Errorf("User.IPAddress = %q", ev.User.IPAddress)
 	}
-	if len(ev.Breadcrumbs) != 1 || ev.Breadcrumbs[0].Data["url"] != "https://cdn.example/live.flv?[removed]" {
+	if len(ev.Breadcrumbs) != 1 || ev.Breadcrumbs[0].Data["url"] != removed {
 		t.Errorf("breadcrumbs = %+v", ev.Breadcrumbs)
 	}
 }
@@ -130,7 +130,7 @@ func TestConcurrentErrorsShareBreadcrumbs(t *testing.T) {
 			t.Fatalf("event has %d breadcrumbs, want 50", len(ev.Breadcrumbs))
 		}
 		for _, b := range ev.Breadcrumbs {
-			if b.Data["url"] != "https://cdn.example/live.flv?[removed]" || b.Data["cookie_count"] != removed {
+			if b.Data["url"] != removed || b.Data["cookie_count"] != removed {
 				t.Fatalf("breadcrumb data = %v, want it scrubbed", b.Data)
 			}
 		}
@@ -374,4 +374,15 @@ func names(as []Attachment) []string {
 		out = append(out, a.Name)
 	}
 	return out
+}
+
+func TestLogTailsDropPartialCredentialLines(t *testing.T) {
+	dir := t.TempDir()
+	line := "url=https://example.test/" + strings.Repeat("x", maxLogTailBytes) + "TAIL_MARKER"
+	if err := os.WriteFile(filepath.Join(dir, "session.log"), []byte(line), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got := LogTails(dir); len(got) != 0 {
+		t.Fatal("exported an incomplete log line")
+	}
 }

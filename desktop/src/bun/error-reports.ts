@@ -32,7 +32,7 @@ import {
   type Transport,
   type BaseTransportOptions,
 } from "@sentry/core";
-import { scrubBreadcrumb, scrubEvent } from "../../../shared/report-scrub";
+import { scrubBreadcrumb, scrubEvent, scrubRecord } from "../../../shared/report-scrub";
 import { daemonLogDir } from "./daemon-process";
 import { proxiedFetch } from "./proxy-gate";
 
@@ -173,7 +173,7 @@ function saveCrash(args: unknown[]): void {
     ? { name: err.name, message: err.message, stack: err.stack ?? "" }
     : { name: "Error", message: args.map(String).join(" "), stack: "" };
   try {
-    writeFileSync(join(daemonLogDir(), CRASH_FILE), JSON.stringify(record));
+    writeFileSync(join(daemonLogDir(), CRASH_FILE), JSON.stringify(scrubRecord(record)));
   } catch {
     /* nothing more can be done on the way out */
   }

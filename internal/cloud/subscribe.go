@@ -12,6 +12,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/streamer"
 	"github.com/vodlabs-io/recorder/internal/vlconfig"
 	"github.com/vodlabs-io/recorder/internal/vlstate"
@@ -432,7 +433,7 @@ func (c *Client) newSubscription(ctx context.Context) (err error) {
 		c.askAgainAt = dailyCapRetry(rejected, time.Now())
 		for _, r := range rejected {
 			log.Warn("Cloud rejected a streamer entry",
-				"url", r.URL, "streamer", r.name(), "code", r.Error, "reason", r.Message,
+				"host", logsafe.Host(r.URL), "streamer", logsafe.Text(r.name()), "code", r.Error, "reason", r.Message,
 				"removed", slices.Contains(pruned, r.URL))
 		}
 	} else {

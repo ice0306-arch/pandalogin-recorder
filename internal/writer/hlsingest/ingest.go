@@ -20,6 +20,7 @@ import (
 
 	m3u8 "github.com/Eyevinn/hls-m3u8/m3u8"
 
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/stream"
 )
 
@@ -543,7 +544,7 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 
 			absSeg, err := absoluteURL(playlistURL, seg.URI)
 			if err != nil {
-				o.logger.Error("Failed to resolve segment URL", "error", err, "segment_uri", seg.URI)
+				o.logger.Error("Failed to resolve segment URL", "error", err, "segment_host", logsafe.Host(seg.URI))
 				continue
 			}
 			if seen.has(seg.SeqId, absSeg) {
@@ -562,7 +563,7 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 						absKeyURI = abs
 					} else {
 						o.logger.Error("Failed to resolve key URL",
-							"error", err, "key_uri", effKey.URI)
+							"error", err, "key_host", logsafe.Host(effKey.URI))
 					}
 				}
 				// Refetch only when the tag changed; it applies until the next.
@@ -590,14 +591,14 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 				absMap, err := absoluteURL(playlistURL, effMap.URI)
 				if err != nil {
 					pre.close()
-					return fmt.Errorf("resolve map URL %q: %w", effMap.URI, err)
+					return fmt.Errorf("resolve map URL: %w", err)
 				}
 				if absMap != lastMapURI {
 					body, err := o.fetchRetry(ctx, absMap, fetchBudget)
 					if err != nil {
 						if poll := retry.spend(seg.SeqId); poll <= o.segmentRetries() {
 							o.logger.Warn("Init map download failed, retrying on the next poll",
-								"error", err, "map_url", absMap, "poll", poll)
+								"error", err, "map_host", logsafe.Host(absMap), "poll", poll)
 							stalled = true
 							break
 						}
@@ -623,12 +624,12 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 					// Leave it unseen and stop: the segments after it must not
 					// be handed over first, and the Origin still holds it.
 					o.logger.Warn("Segment download failed, retrying on the next poll",
-						"error", err, "segment_url", absSeg, "poll", poll)
+						"error", err, "segment_host", logsafe.Host(absSeg), "poll", poll)
 					stalled = true
 					break
 				}
 				o.logger.Error("Dropping segment after repeated download failures",
-					"error", err, "segment_url", absSeg, "polls", retry.polls)
+					"error", err, "segment_host", logsafe.Host(absSeg), "polls", retry.polls)
 				seen.mark(seg.SeqId, absSeg)
 				retry.clear()
 				continue
@@ -640,7 +641,7 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 			if key != nil {
 				plain, ok, err := decryptSegment(key, seg.SeqId, body)
 				if err != nil {
-					o.logger.Error("Failed to decrypt segment", "error", err, "segment_url", absSeg)
+					o.logger.Error("Failed to decrypt segment", "error", err, "segment_host", logsafe.Host(absSeg))
 				}
 				if ok {
 					body, key = plain, nil
@@ -691,7 +692,7 @@ func (o *ingest) run(ctx context.Context, playlistURL string) error {
 				// lost and the ones behind it do not overtake it.
 				if poll := retry.spend(seg.SeqId); poll <= o.segmentRetries() {
 					o.logger.Warn("Sink rejected segment, retrying on the next poll",
-						"error", err, "segment_url", absSeg, "poll", poll)
+						"error", err, "segment_host", logsafe.Host(absSeg), "poll", poll)
 					stalled = true
 					break
 				}
@@ -810,7 +811,7 @@ func (o *ingest) fetchKey(method, absURI string) []byte {
 	}
 	body, err := o.fetch(absURI)
 	if err != nil {
-		o.logger.Error("Failed to fetch encryption key", "error", err, "key_url", absURI)
+		o.logger.Error("Failed to fetch encryption key", "error", err, "key_host", logsafe.Host(absURI))
 		return nil
 	}
 	return body

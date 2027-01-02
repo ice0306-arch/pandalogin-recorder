@@ -2,6 +2,7 @@ package vllog
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -88,3 +89,28 @@ func (r levelRecorder) Handle(_ context.Context, rec slog.Record) error {
 }
 func (r levelRecorder) WithAttrs([]slog.Attr) slog.Handler { return r }
 func (r levelRecorder) WithGroup(string) slog.Handler      { return r }
+
+func TestFileLoggerScrubsStreamDetails(t *testing.T) {
+	dir := t.TempDir()
+	lg, err := NewFileLogger(vlconfig.LoggerConfig{
+		Mode: "file", Level: "debug", Directory: dir, FileName: "stream.log",
+	}, "cloud")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := lg.With("url", "https://example.test/PATH_MARKER").WithGroup("playlist")
+	log.Debug("failed wss://example.test/WS_MARKER", "segment_uri", "RELATIVE_MARKER?x=QUERY_MARKER",
+		"key_url", "https://%INVALID_MARKER", "access_token", "VALUE_MARKER",
+		"signature", "SIGN_MARKER", "error", errors.New("GET part.ts?x=ERROR_MARKER failed"))
+	if err := lg.Close(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "stream.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), "host=example.test") || !strings.Contains(string(data), "level=DEBUG") ||
+		strings.Contains(string(data), "_MARKER") {
+		t.Errorf("unexpected log output: %s", data)
+	}
+}

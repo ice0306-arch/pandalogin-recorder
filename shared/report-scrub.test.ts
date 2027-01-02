@@ -9,9 +9,15 @@ describe("scrubString", () => {
     expect(scrubString(String.raw`"C:\\Users\\Jane\\Videos"`)).toBe(String.raw`"C:\\Users\\~\\Videos"`);
   });
 
+  test("drops signed paths, fragments, relative queries and header values", () => {
+    const line = "GET HTTPS://example.test/PATH_MARKER#FRAGMENT_MARKER part.ts?x=QUERY_MARKER Authorization: Bearer HEADER_MARKER";
+    expect(scrubString(line)).toBe("GET [removed] part.ts [removed]");
+    expect(scrubString(JSON.stringify({ signature: "VALUE_MARKER" }))).not.toContain("VALUE_MARKER");
+  });
+
   test("removes query strings, emails and JWTs", () => {
     expect(scrubString("GET https://cdn.example/live.m3u8?sig=abc failed")).toBe(
-      "GET https://cdn.example/live.m3u8?[removed] failed",
+      "GET [removed] failed",
     );
     expect(scrubString("at /link?code=ABCD")).toBe("at /link");
     expect(scrubString("jane@example.com eyJa.eyJb.c")).toBe("[email] [removed]");

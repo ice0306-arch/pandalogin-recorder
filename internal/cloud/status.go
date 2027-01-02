@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/pandalive"
 	"github.com/vodlabs-io/recorder/internal/streamer"
 	"github.com/vodlabs-io/recorder/internal/vlstate"
@@ -272,7 +273,7 @@ func (c *Client) logStreamers(streamers streamer.List) {
 				"index", i+1,
 				"quality", quality,
 				"resolution", resolution,
-				"url", stream.URL)
+				"host", logsafe.Host(stream.URL))
 		}
 	}
 }

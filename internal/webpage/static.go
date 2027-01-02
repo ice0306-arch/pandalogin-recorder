@@ -15,6 +15,7 @@ import (
 	"time"
 
 	m3u8 "github.com/Eyevinn/hls-m3u8/m3u8"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/useragent"
 )
 
@@ -111,7 +112,7 @@ func probed(
 		}
 		stream, format, err := probe(ctx, client, c, headers)
 		if err != nil {
-			log.Debug("Candidate probe failed", "url", c, "error", err)
+			log.Debug("Candidate probe failed", "host", logsafe.Host(c), "error", err)
 			lastErr = err
 			continue
 		}

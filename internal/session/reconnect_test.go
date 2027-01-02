@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/vodlabs-io/recorder/internal/flvfix"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/vlerror"
 )
 
@@ -39,8 +40,8 @@ func TestReconnectPlan(t *testing.T) {
 }
 
 func TestStreamHostDropsSigning(t *testing.T) {
-	got := streamHost("https://pull-flv-f77-sg01.tiktokcdn-us.com/stage/stream-1_or4.flv?expire=1&sign=abc")
-	if got != "pull-flv-f77-sg01.tiktokcdn-us.com" {
-		t.Errorf("streamHost = %q", got)
+	got := logsafe.Host("https://cdn.example.test/video.flv?sign=SIGN_MARKER")
+	if got != "cdn.example.test" {
+		t.Errorf("Host = %q", got)
 	}
 }

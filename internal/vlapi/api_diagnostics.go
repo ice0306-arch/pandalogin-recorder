@@ -119,9 +119,11 @@ func (s *Service) handleLocalDiagnostics(req micro.Request) {
 		limit := min(32<<10, budget)
 		if len(data) > limit {
 			data = data[len(data)-limit:]
-			if i := strings.IndexByte(string(data), '\n'); i >= 0 {
-				data = data[i+1:]
+			i := strings.IndexByte(string(data), '\n')
+			if i < 0 {
+				continue
 			}
+			data = data[i+1:]
 		}
 		text := scrubDiagnosticLog(string(data))
 		budget -= len(text)

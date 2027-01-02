@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/url"
 	"time"
 
 	"github.com/vodlabs-io/recorder/internal/agora"
 	"github.com/vodlabs-io/recorder/internal/flvfix"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/recording"
 	"github.com/vodlabs-io/recorder/internal/stream"
 	"github.com/vodlabs-io/recorder/internal/streamer"
@@ -88,16 +88,6 @@ func endsUnmonitored(platform string, hasLogin bool, gap time.Duration) bool {
 		return false
 	}
 	return vlconfig.NoMonitor(platform) || (vlconfig.LoginRequiredFor(platform) && !hasLogin)
-}
-
-// streamHost returns the server a stream URL points at, for logging: the rest
-// of the URL can carry signing tokens.
-func streamHost(rawURL string) string {
-	u, err := url.Parse(rawURL)
-	if err != nil {
-		return ""
-	}
-	return u.Host
 }
 
 // Run records the Session
@@ -264,7 +254,7 @@ func (w *worker) Run(ctx context.Context) error {
 						if err := w.initStream(*str); err != nil {
 							return fmt.Errorf("%w: %w", errStreamInit, err)
 						}
-						w.logger.Info("Applied fresh stream URLs", "host", streamHost(w.selectedStream.URL))
+						w.logger.Info("Applied fresh stream URLs", "host", logsafe.Host(w.selectedStream.URL))
 					case <-time.After(streamRefreshWait):
 					}
 				}
