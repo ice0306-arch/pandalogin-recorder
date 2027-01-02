@@ -111,7 +111,7 @@ export function installFileLogging(): void {
       const msg = scrubString(args.map(format).join(" "));
       original(msg);
       write(level, msg);
-      noteConsole(report, args);
+      if (logPath) noteConsole(report, args);
     };
   }
 
