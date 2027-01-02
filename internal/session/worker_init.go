@@ -13,6 +13,7 @@ import (
 	gonanoid "github.com/matoous/go-nanoid/v2"
 	"github.com/vodlabs-io/recorder/internal/agora"
 	"github.com/vodlabs-io/recorder/internal/cookiemint"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/platformauth"
 	"github.com/vodlabs-io/recorder/internal/provenance"
 	"github.com/vodlabs-io/recorder/internal/recording"
@@ -78,7 +79,8 @@ func (w *worker) openLog() error {
 	w.sessionLogFile = file
 
 	textHandler := slog.NewTextHandler(w.sessionLogFile, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
+		Level:       slog.LevelInfo,
+		ReplaceAttr: logsafe.ReplaceAttr,
 	})
 	w.logger = slog.New(textHandler).With("service", "session")
 
@@ -449,7 +451,7 @@ func (w *worker) logStreamVariants(streams stream.List) {
 		if stream.ResWidth > 0 && stream.ResHeight > 0 {
 			logAttrs = append(logAttrs, "resolution", stream.Resolution())
 		}
-		logAttrs = append(logAttrs, "stream_url", stream.URL)
+		logAttrs = append(logAttrs, "host", logsafe.Host(stream.URL))
 		if w.recAttempts > 0 {
 			w.logger.Debug("Stream variant", logAttrs...)
 		} else {

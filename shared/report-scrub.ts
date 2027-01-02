@@ -3,22 +3,24 @@
 // and the user's name in home-folder paths are removed. IP addresses are kept.
 
 const removed = "[removed]";
-const urlQueryRe = /((?:https?|wss?|nats|rtmps?):\/\/[^\s?#"'<>]+)\?[^\s#"'<>]*/g;
-// Same-origin paths such as /link?code=….
-const pathQueryRe = /(^|[\s"'(])(\/[^\s?#"'<>]*)\?[^\s#"'<>]*/g;
+// Drop paths, userinfo and fragments too. A signed URL need not have a query.
+const addressRe = /(?:\b[a-z][a-z0-9+.-]*:)?(?:\\?\/){2}[^\s"<>]+/gi;
+const queryRe = /\?[^\s"<>]+/g;
+const credentialRe = /\b(?:[\w-]*(?:token|signature|password|secret|api[_-]?key)|(?:[\w-]*[_-])?(?:sig|sign|sesskey|authorization|cookies?|authTicket|jwt|query|seed))["']?[ \t]*[:=][^\r\n]*|\bbearer[ \t]+\S+/gi;
 const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const jwtRe = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g;
 // The folder name after /Users/, /home/ or C:\Users\, which is often the
 // user's own name. Doubled backslashes are how JSON and logfmt escape them.
 const homeRe = /(\/Users\/|\/home\/|[A-Za-z]:(?:\\\\|\\)Users(?:\\\\|\\))[^/\\\s"'<>:]+/g;
 const sensitiveKeyRe =
-  /cookie|token|authorization|password|secret|jwt|creds|credential|signature|api_?key|email/i;
+  /cookie|token|authorization|password|secret|jwt|creds|credential|signature|api_?key|email|sesskey|authticket|query|seed|^(sig|sign)$/i;
 
 export function scrubString(s: string): string {
   return s
     .replace(homeRe, "$1~")
-    .replace(urlQueryRe, "$1?" + removed)
-    .replace(pathQueryRe, "$1$2")
+    .replace(addressRe, removed)
+    .replace(queryRe, "")
+    .replace(credentialRe, removed)
     .replace(jwtRe, removed)
     .replace(emailRe, "[email]");
 }

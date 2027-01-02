@@ -6,6 +6,7 @@
 import { appendFileSync, mkdirSync, renameSync, statSync } from "fs";
 import { join } from "path";
 import { daemonLogDir } from "./daemon-process";
+import { scrubString } from "../../../shared/report-scrub";
 import { noteConsole } from "./error-reports";
 
 const LOG_FILE = "desktop.log";
@@ -47,7 +48,7 @@ function format(arg: unknown): string {
   if (typeof arg === "string") return arg;
   if (arg instanceof Error) return arg.stack || `${arg.name}: ${arg.message}`;
   try {
-    return JSON.stringify(arg);
+    return JSON.stringify(arg) ?? String(arg);
   } catch {
     return String(arg);
   }
@@ -64,11 +65,10 @@ function rotateIfNeeded(): void {
   }
 }
 
-function write(level: Level, args: unknown[]): void {
+function write(level: Level, msg: string): void {
   if (!logPath) return;
   try {
     rotateIfNeeded();
-    const msg = args.map(format).join(" ");
     const line = `time=${localTimestamp(new Date())} level=${level} msg=${quote(msg)} service=desktop\n`;
     appendFileSync(logPath, line);
   } catch {
@@ -92,10 +92,10 @@ export function installFileLogging(): void {
   const dir = daemonLogDir();
   try {
     mkdirSync(dir, { recursive: true });
+    logPath = join(dir, LOG_FILE);
   } catch {
-    return; // no writable log dir: stdout still works, carry on
+    // Still scrub stdout when the log directory is unavailable.
   }
-  logPath = join(dir, LOG_FILE);
 
   const levels: Array<[Level, "log" | "info" | "warn" | "error" | "debug"]> = [
     ["INFO", "log"],
@@ -108,11 +108,12 @@ export function installFileLogging(): void {
     const original = console[method].bind(console);
     const report = method === "log" ? "info" : method;
     console[method] = (...args: unknown[]): void => {
-      original(...args);
-      write(level, args);
-      noteConsole(report, args);
+      const msg = scrubString(args.map(format).join(" "));
+      original(msg);
+      write(level, msg);
+      if (logPath) noteConsole(report, args);
     };
   }
 
-  console.log(`[desktop] logging to ${logPath}`);
+  if (logPath) console.log(`[desktop] logging to ${logPath}`);
 }

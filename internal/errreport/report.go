@@ -194,9 +194,12 @@ func readTail(path string, n int) ([]byte, error) {
 		return nil, err
 	}
 	if off > 0 {
-		if i := bytes.IndexByte(b, '\n'); i >= 0 {
-			b = b[i+1:]
+		i := bytes.IndexByte(b, '\n')
+		if i < 0 {
+			// A truncated URL or header may no longer have a recognizable prefix.
+			return nil, nil
 		}
+		b = b[i+1:]
 	}
 	return b, nil
 }

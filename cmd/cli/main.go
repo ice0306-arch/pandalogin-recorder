@@ -10,11 +10,24 @@ import (
 	"github.com/urfave/cli/v3"
 	"github.com/vodlabs-io/recorder/internal/app/vlcli"
 	"github.com/vodlabs-io/recorder/internal/errreport"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/sysproxy"
 	"github.com/vodlabs-io/recorder/internal/version"
 )
 
+// The standard logger writes one complete message per call, including errors
+// returned from recording jobs.
+type logOutput struct{}
+
+func (logOutput) Write(p []byte) (int, error) {
+	if _, err := os.Stderr.WriteString(logsafe.Text(string(p))); err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
 func main() {
+	log.SetOutput(logOutput{})
 	log.SetFlags(0) // Disable timestamps in log messages
 	sysproxy.Apply()
 	// Reports a panic if the user turned error reports on; LoadConfig reads
@@ -24,11 +37,11 @@ func main() {
 	app := &vlcli.App{}
 
 	cmd := &cli.Command{
-		Name:           vlcli.RootCommandName,
-		Usage:          "VodLabs Recorder CLI",
-		Version:        version.Version,
-		Before:         app.LoadConfig,
-		After:          app.Cleanup,
+		Name:     vlcli.RootCommandName,
+		Usage:    "VodLabs Recorder CLI",
+		Version:  version.Version,
+		Before:   app.LoadConfig,
+		After:    app.Cleanup,
 		Flags:    app.Flags(),
 		Commands: app.Commands(),
 		// No DefaultCommand: it swallows a mistyped command name and silently

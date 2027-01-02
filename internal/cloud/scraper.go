@@ -18,6 +18,7 @@ import (
 	"github.com/nats-io/nats.go"
 	"github.com/tidwall/gjson"
 	"github.com/vodlabs-io/recorder/internal/browserfetch"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/platformauth"
 	"github.com/vodlabs-io/recorder/internal/useragent"
 	"github.com/vodlabs-io/recorder/internal/vlconfig"
@@ -250,11 +251,11 @@ func (h *scrapeHandler) handleScrapeRequest(msg *nats.Msg) {
 		return
 	}
 
-	log.Info("Scrape request", "method", scrapeReq.Method, "url", scrapeReq.URL)
+	log.Info("Scrape request", "method", scrapeReq.Method, "host", logsafe.Host(scrapeReq.URL))
 
 	parsedURL, err := url.Parse(scrapeReq.URL)
 	if err != nil {
-		log.Error("Invalid URL", "url", scrapeReq.URL, "error", err)
+		log.Error("Invalid URL")
 		h.respondWithError(msg, "invalid URL")
 		return
 	}
@@ -266,7 +267,7 @@ func (h *scrapeHandler) handleScrapeRequest(msg *nats.Msg) {
 	}
 	if err := check(scrapeReq.Method, parsedURL); err != nil {
 		log.Warn("Refusing scrape request",
-			"url", scrapeReq.URL, "method", scrapeReq.Method, "reason", err)
+			"host", logsafe.Host(scrapeReq.URL), "method", scrapeReq.Method, "reason", err)
 		h.respondWithError(msg, err.Error())
 		return
 	}
@@ -580,7 +581,7 @@ func (h *scrapeHandler) handleViaBrowser(msg *nats.Msg, scrapeReq scrapeRequest,
 
 	if scrapeReq.ExtractorJSON == "" && scrapeReq.ExtractorRegex == "" {
 		log.Warn("Refusing a browser-context request that names no fields",
-			"platform", scrapeReq.AuthPlatform, "url", scrapeReq.URL)
+			"platform", scrapeReq.AuthPlatform, "host", logsafe.Host(scrapeReq.URL))
 		h.respondWithError(msg, "a browser-context request must name the fields it needs")
 		return
 	}
@@ -631,7 +632,7 @@ func (h *scrapeHandler) handleViaBrowser(msg *nats.Msg, scrapeReq scrapeRequest,
 	}
 
 	log.Info("Forwarding request to browser context",
-		"platform", scrapeReq.AuthPlatform, "url", scrapeReq.URL)
+		"platform", scrapeReq.AuthPlatform, "host", logsafe.Host(scrapeReq.URL))
 
 	reply, err := h.localNC.Request(browserfetch.RequestSubject, reqData, timeout)
 	if errors.Is(err, nats.ErrNoResponders) && scrapeReq.BrowserFallback {
@@ -686,7 +687,7 @@ func (h *scrapeHandler) handleViaBrowser(msg *nats.Msg, scrapeReq scrapeRequest,
 
 	log.Info("Browser context response",
 		"platform", scrapeReq.AuthPlatform,
-		"url", scrapeReq.URL,
+		"host", logsafe.Host(scrapeReq.URL),
 		"status", bfResp.Status,
 		"body_length", len(bfResp.Body),
 		"extracted_length", len(extracted))

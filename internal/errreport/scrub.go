@@ -6,22 +6,19 @@ import (
 	"sync"
 
 	"github.com/getsentry/sentry-go"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 )
 
 const removed = "[removed]"
 
-var (
-	urlQueryRe = regexp.MustCompile(`((?:https?|wss?|nats|rtmps?)://[^\s?#"'<>]+)\?[^\s#"'<>]*`)
-	emailRe    = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
-	jwtRe      = regexp.MustCompile(`eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*`)
-)
+var emailRe = regexp.MustCompile(`[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}`)
 
 // Keys whose values are dropped whatever they hold. Matched against the
 // last dotted segment of the key, lowercased.
 var sensitiveKeyParts = []string{
 	"cookie", "token", "authorization", "password",
 	"secret", "jwt", "creds", "credential", "signature", "apikey", "api_key",
-	"email",
+	"email", "sesskey", "authticket", "query", "seed",
 }
 
 var (
@@ -125,7 +122,7 @@ func sensitiveKey(k string) bool {
 			return true
 		}
 	}
-	return false
+	return k == "sig" || k == "sign"
 }
 
 // ScrubString removes what a report must not carry from free text, such as
@@ -142,7 +139,5 @@ func scrubString(s string) string {
 	if r != nil {
 		s = r.Replace(s)
 	}
-	s = urlQueryRe.ReplaceAllString(s, "$1?"+removed)
-	s = jwtRe.ReplaceAllString(s, removed)
-	return emailRe.ReplaceAllString(s, "[email]")
+	return emailRe.ReplaceAllString(logsafe.Text(s), "[email]")
 }

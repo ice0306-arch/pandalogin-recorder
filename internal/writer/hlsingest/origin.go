@@ -14,6 +14,7 @@ import (
 	"time"
 
 	m3u8 "github.com/Eyevinn/hls-m3u8/m3u8"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/stream"
 )
 
@@ -70,11 +71,11 @@ func (o *ingest) resolveRenditions(playlistURL string) (string, string, error) {
 		audioURL = ""
 		if uri := audioRendition(v); uri != "" {
 			if audioURL, err = absoluteURL(playlistURL, uri); err != nil {
-				return "", "", fmt.Errorf("resolve audio rendition URL %q: %w", uri, err)
+				return "", "", fmt.Errorf("resolve audio rendition URL: %w", err)
 			}
 		}
 		o.logger.Info("Followed master playlist to a media playlist",
-			"variants", len(master.Variants), "variant_pref", o.cfg.Variant, "url", next,
+			"variants", len(master.Variants), "variant_pref", o.cfg.Variant, "host", logsafe.Host(next),
 			"separate_audio", audioURL != "")
 		playlistURL = next
 	}

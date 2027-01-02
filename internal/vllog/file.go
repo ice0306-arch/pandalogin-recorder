@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/DeRuina/timberjack"
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 	"github.com/vodlabs-io/recorder/internal/vlconfig"
 )
 
@@ -50,8 +51,9 @@ func (f *FileLogger) init(cfg vlconfig.LoggerConfig, service string) error {
 	}
 
 	opts := &slog.HandlerOptions{
-		Level:     level,
-		AddSource: false, // Disable source file and line number
+		Level:       level,
+		ReplaceAttr: logsafe.ReplaceAttr,
+		AddSource:   false, // Disable source file and line number
 	}
 
 	var handlers []slog.Handler

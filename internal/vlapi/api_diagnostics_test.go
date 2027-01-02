@@ -16,6 +16,9 @@ func TestLocalDiagnosticsExportsStatusAndScrubbedLogsWithoutCredentials(t *testi
 	dir := t.TempDir()
 	s.appConfig.Cloud.Logger.Directory = dir
 	log := "msg=authenticated-check platform=soop cookie_count=3\nplatform=soop status=restricted streamer=fixture_channel\nCookie=AuthTicket=private-cookie\nAuthorization=Bearer private-auth\nurl=https://cdn.example.test/path/private-token?aid=secret-grant\npassword=private-password\nreason=playback_result_-6\n"
+	log += "stream_url=HTTPS://example.test/PATH_MARKER#FRAGMENT_MARKER\n" +
+		"error=part.ts?x=QUERY_MARKER\nsig=VALUE_MARKER\n" +
+		"message=Bearer HEADER_MARKER\n"
 	if err := os.WriteFile(filepath.Join(dir, "cloud.log"), []byte(log), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +34,7 @@ func TestLocalDiagnosticsExportsStatusAndScrubbedLogsWithoutCredentials(t *testi
 	if err := json.Unmarshal([]byte(response.Data.Content), &report); err != nil {
 		t.Fatal(err)
 	}
-	for _, secret := range []string{"private-cookie", "private-auth", "private-token", "private-password", "secret-grant"} {
+	for _, secret := range []string{"_MARKER", "private-cookie", "private-auth", "private-token", "private-password", "secret-grant"} {
 		if strings.Contains(response.Data.Content, secret) {
 			t.Fatalf("secret leaked: %s", secret)
 		}

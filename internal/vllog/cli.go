@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 	"os"
+
+	"github.com/vodlabs-io/recorder/internal/logsafe"
 )
 
 // cliLogger provides convenient methods for CLI logging without timestamps
@@ -21,10 +23,9 @@ func newCliLogger() *cliLogger {
 // Info prints an info message to stdout
 func (c *cliLogger) Info(msg string, args ...any) {
 	if len(args) > 0 {
-		c.Printf(msg, args...)
-	} else {
-		c.Print(msg)
+		msg = fmt.Sprintf(msg, args...)
 	}
+	c.Print(logsafe.Text(msg))
 }
 
 // Error prints an error message to stderr
@@ -33,7 +34,7 @@ func (c *cliLogger) Error(msg string, args ...any) {
 	if len(args) > 0 {
 		formatted = fmt.Sprintf(msg, args...)
 	}
-	fmt.Fprintf(os.Stderr, "[error] %s\n", formatted)
+	fmt.Fprintf(os.Stderr, "[error] %s\n", logsafe.Text(formatted))
 }
 
 // Default cLI logger instance
